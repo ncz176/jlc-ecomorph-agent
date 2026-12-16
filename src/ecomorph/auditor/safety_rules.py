@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,7 +29,12 @@ from .semantic_graph import (
 )
 
 # 电容标准耐压档位（V）
-_STD_VOLTAGES = (6.3, 10.0, 16.0, 25.0, 35.0, 50.0)
+_STD_VOLTAGES = (6.3, 10.0, 16.0, 25.0, 35.0, 50.0, 63.0, 100.0, 160.0, 250.0)
+_POS_RAIL_RE = re.compile(r"^\+?(?:vcc|vdd|vbus|vbat|vbatt|vsys|vddio|\d+v\d*)(?:_[a-z0-9]+)?$", re.I)
+_NON_RAIL_SUFFIXES = ("_en", "_rst", "_reset", "_pg", "_flt", "_fault", "_good", "_ctrl")
+_I2C_NET_RE = re.compile(r"(?:^|[_\W])(?:SDA|SCL)\d*(?:$|[_\W])")
+_USB_C_EXCLUDED_CATEGORIES = {"pd_controller", "ic", "mcu", "pmic", "esd", "tvs", "switch"}
+_LDO_EXCLUDED_CATEGORIES = {"buck", "boost", "dcdc", "dc_dc", "switching_regulator", "charger", "mcu", "power"}
 
 
 # ---------------------------------------------------------------------------
@@ -45,13 +51,16 @@ def net_voltage(graph: HardwareSemanticGraph, name: str) -> float | None:
 
 
 def is_positive_rail(graph: HardwareSemanticGraph, name: str) -> bool:
-    """判断网络是否为正电源轨。"""
+    """判断网络是否为正电源轨（先看解析数值，绝不将负压/使能信号误判为正轨）。"""
     v = net_voltage(graph, name)
-    if v is not None and v > 0.0:
-        return True
+    if v is not None:
+        return v > 0.0
     n = name.strip().lower()
-    hints = ("vcc", "vdd", "vbatt", "vbat", "vbus", "vsys", "5v", "3v3", "3.3v", "1v8", "1.2v", "1.8v", "vddio", "3v8")
-    return any(h in n for h in hints)
+    if not n or n.startswith("-"):
+        return False
+    if any(n.endswith(suf) for suf in _NON_RAIL_SUFFIXES):
+        return False
+    return bool(_POS_RAIL_RE.match(n))
 
 
 def _net_endpoints(graph: HardwareSemanticGraph, net_name: str) -> list[tuple[str, str]]:
@@ -95,15 +104,33 @@ def _is_usb_c(comp: ComponentNode) -> bool:
     cat = (comp.category or "").strip().lower()
     if cat in ("usb_c", "usb-c", "type_c", "type-c", "usbc", "typec"):
         return True
+    if cat in _USB_C_EXCLUDED_CATEGORIES:
+        return False
     pins_upper = {p.strip().upper() for p in comp.pins}
     return "CC1" in pins_upper or "CC2" in pins_upper
 
 
 def _is_ldo(comp: ComponentNode) -> bool:
     cat = (comp.category or "").strip().lower()
+    if cat in _LDO_EXCLUDED_CATEGORIES:
+        return False
     if cat in ("ldo", "regulator", "linear_regulator", "linear", "vreg"):
         return True
-    return comp.v_in is not None and comp.v_out is not None
+    return False
+
+
+def _pick_ground_net(graph: HardwareSemanticGraph, host_comp: ComponentNode | None = None) -> str:
+    """优先复用器件或原理图中已有的地网络名（支持 AGND/VSS 等单地命名）。"""
+    if host_comp is not None:
+        for net_name in host_comp.pins.values():
+            if net_name and is_ground_net(net_name):
+                return net_name
+    if "GND" in graph.nets:
+        return "GND"
+    for net_name in graph.nets:
+        if is_ground_net(net_name):
+            return net_name
+    return "GND"
 
 
 def _find_pin(comp: ComponentNode, names: set[str]) -> str | None:
@@ -145,11 +172,11 @@ def _pick_positive_rail(graph: HardwareSemanticGraph) -> str:
     return "VCC"
 
 
-def _std_voltage_ge(target: float) -> float:
+def _std_voltage_ge(target: float) -> float | None:
     for v in _STD_VOLTAGES:
         if v >= target:
             return v
-    return _STD_VOLTAGES[-1]
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -294,6 +321,7 @@ def _rule_pwr_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
                 break
             if ok:
                 continue
+            gnd_net = _pick_ground_net(graph, comp)
             findings.append(
                 Finding(
                     rule_id="R-PWR-01",
@@ -302,7 +330,7 @@ def _rule_pwr_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
                     evidence={"refdes": ref, "pin": cc_pin, "net": cc_net or "(悬空)"},
                     message=(
                         f"Type-C 接口 {ref} 的 {cc_pin}（网络 {cc_net or '悬空'}）缺少 "
-                        "约 5.1kΩ（4.7k~5.6k）下拉到 GND 的独立电阻，可能导致无法被主机识别/供电。"
+                        f"约 5.1kΩ（4.7k~5.6k）下拉到 {gnd_net} 的独立电阻，可能导致无法被主机识别/供电。"
                     ),
                     auto_fixable=True,
                     patch=HealingPatch(
@@ -310,13 +338,13 @@ def _rule_pwr_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
                         rule_id="R-PWR-01",
                         action="add_pull_down_resistor",
                         target_ref=new_ref,
-                        description=f"为 {cc_pin} 添加 {new_ref}（5.1kΩ 0402 下拉到 GND）",
+                        description=f"为 {cc_pin} 添加 {new_ref}（5.1kΩ 0402 下拉到 {gnd_net}）",
                         details={
                             "refdes": new_ref,
                             "value": "5.1k",
                             "footprint": "0402",
                             "net": cc_net or "",
-                            "gnd": "GND",
+                            "gnd": gnd_net,
                             "pin": cc_pin,
                             "host_ref": ref,
                         },
@@ -335,14 +363,14 @@ def _rule_dom_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
         eps = _net_endpoints(graph, net_name)
         if not eps:
             continue
-        # 确定驱动电压
-        drive = float(net.voltage) if net.voltage is not None else None
+        # 确定驱动电压（仅当网络本身与名称均无法确定电压时，才从连接的有源器件供电域推导）
+        drive = net_voltage(graph, net_name)
         if drive is None:
             for ref, _pin in eps:
                 comp = graph.components.get(ref)
                 if comp is None or _is_passive(comp):
                     continue
-                v = parse_voltage(comp.voltage_domain)
+                v = comp.v_out if _is_ldo(comp) and comp.v_out is not None else parse_voltage(comp.voltage_domain)
                 if v is None:
                     v = comp.v_out
                 if v is not None:
@@ -466,12 +494,12 @@ def _rule_ldo_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
 
 
 def _rule_bus_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Finding]:
-    """I2C 网络缺少 1k~10k 上拉电阻。"""
+    """I2C 网络缺少 1k~10k 上拉电阻（严防将 SPI SCLK 误识别为 I2C SCL）。"""
     findings: list[Finding] = []
     for net_name, net in graph.nets.items():
         bus = (net.bus_type or "").strip().lower()
         nm = net_name.upper()
-        if bus != "i2c" and "SDA" not in nm and "SCL" not in nm:
+        if bus != "i2c" and not _I2C_NET_RE.search(nm):
             continue
         has_pu = False
         for _r_ref, r in graph.components.items():
@@ -551,6 +579,23 @@ def _rule_cap_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
         if severity is None:
             continue
         new_rating = _std_voltage_ge(2.0 * v_net)
+        patch = (
+            HealingPatch(
+                patch_id=f"P{next(pid):03d}",
+                rule_id="R-CAP-01",
+                action="upgrade_capacitor_rating",
+                target_ref=ref,
+                description=f"将 {ref} 耐压由 {rated}V 升级为 {new_rating}V",
+                details={
+                    "refdes": ref,
+                    "old_rated_voltage": rated,
+                    "v_net": v_net,
+                    "new_rated_voltage": new_rating,
+                },
+            )
+            if new_rating is not None
+            else None
+        )
         findings.append(
             Finding(
                 rule_id="R-CAP-01",
@@ -563,20 +608,8 @@ def _rule_cap_01(graph: HardwareSemanticGraph, pid: itertools.count) -> list[Fin
                     "required_derated": round(2.0 * v_net, 2),
                 },
                 message=f"{ref} {reason}",
-                auto_fixable=True,
-                patch=HealingPatch(
-                    patch_id=f"P{next(pid):03d}",
-                    rule_id="R-CAP-01",
-                    action="upgrade_capacitor_rating",
-                    target_ref=ref,
-                    description=f"将 {ref} 耐压由 {rated}V 升级为 {new_rating}V",
-                    details={
-                        "refdes": ref,
-                        "old_rated_voltage": rated,
-                        "v_net": v_net,
-                        "new_rated_voltage": new_rating,
-                    },
-                ),
+                auto_fixable=new_rating is not None,
+                patch=patch,
             )
         )
     return findings
@@ -616,16 +649,40 @@ def audit_semantic_graph(graph: HardwareSemanticGraph) -> AuditReport:
 # ---------------------------------------------------------------------------
 
 
-def _apply_add_resistor(graph: HardwareSemanticGraph, patch: HealingPatch) -> dict[str, Any]:
+def _locked_ref_set(graph: HardwareSemanticGraph) -> set[str]:
+    locked = {str(r) for r in graph.constraints.locked_components}
+    for ref, comp in graph.components.items():
+        if comp.locked:
+            locked.add(ref)
+    return locked
+
+
+def _apply_add_resistor(
+    graph: HardwareSemanticGraph,
+    patch: HealingPatch,
+    *,
+    locked_refs: set[str] | None = None,
+) -> dict[str, Any]:
     d = patch.details
     ref = _unique_ref(graph, d.get("refdes", "R_NEW"))
     value = d.get("value", "5.1k")
     footprint = d.get("footprint", "0402")
     net = d.get("net") or ""
+    host_ref = str(d.get("host_ref") or "")
+    host_pin = str(d.get("pin") or "")
+    host = graph.components.get(host_ref)
+
     if not net and patch.rule_id == "R-PWR-01":
-        host_ref = str(d.get("host_ref") or "")
-        host_pin = str(d.get("pin") or "")
-        host = graph.components.get(host_ref)
+        if locked_refs and host_ref in locked_refs:
+            reason = f"自愈拦截：锁定器件 {host_ref} 禁止修改悬空引脚 {host_pin} 接线"
+            return {
+                "patch_id": patch.patch_id,
+                "action": patch.action,
+                "target_ref": host_ref,
+                "applied": False,
+                "blocked_by_lock": True,
+                "reason": reason,
+            }
         if host is not None and host_pin:
             candidate = f"{host_ref}_{host_pin}_CC"
             idx = 1
@@ -637,11 +694,13 @@ def _apply_add_resistor(graph: HardwareSemanticGraph, patch: HealingPatch) -> di
             _ensure_net(graph, net)
 
     other = d.get("gnd") or d.get("rail")
+    if other and is_ground_net(str(other)):
+        other = _pick_ground_net(graph, host)
     pins: dict[str, str] = {}
     if net:
         pins["1"] = net
     if other:
-        pins["2"] = other
+        pins["2"] = str(other)
     graph.components[ref] = ComponentNode(
         refdes=ref,
         name=ref,
@@ -662,11 +721,25 @@ def _apply_add_resistor(graph: HardwareSemanticGraph, patch: HealingPatch) -> di
     }
 
 
-def _apply_upgrade_capacitor(graph: HardwareSemanticGraph, patch: HealingPatch) -> dict[str, Any] | None:
+def _apply_upgrade_capacitor(
+    graph: HardwareSemanticGraph,
+    patch: HealingPatch,
+    *,
+    locked_refs: set[str] | None = None,
+) -> dict[str, Any] | None:
     ref = patch.target_ref
     comp = graph.components.get(ref)
     if comp is None:
         return None
+    if locked_refs and ref in locked_refs:
+        return {
+            "patch_id": patch.patch_id,
+            "action": patch.action,
+            "target_ref": ref,
+            "applied": False,
+            "blocked_by_lock": True,
+            "reason": f"自愈拦截：锁定电容 {ref} 禁止改换耐压规格",
+        }
     old = comp.rated_voltage
     comp.rated_voltage = patch.details.get("new_rated_voltage")
     return {
@@ -679,7 +752,12 @@ def _apply_upgrade_capacitor(graph: HardwareSemanticGraph, patch: HealingPatch) 
     }
 
 
-def _apply_insert_level_shifter(graph: HardwareSemanticGraph, patch: HealingPatch) -> dict[str, Any] | None:
+def _apply_insert_level_shifter(
+    graph: HardwareSemanticGraph,
+    patch: HealingPatch,
+    *,
+    locked_refs: set[str] | None = None,
+) -> dict[str, Any] | None:
     d = patch.details
     net_name = d.get("net")
     victim_ref = d.get("victim_ref")
@@ -689,6 +767,15 @@ def _apply_insert_level_shifter(graph: HardwareSemanticGraph, patch: HealingPatc
     victim = graph.components.get(victim_ref)
     if victim is None:
         return None
+    if locked_refs and victim_ref in locked_refs:
+        return {
+            "patch_id": patch.patch_id,
+            "action": patch.action,
+            "target_ref": victim_ref,
+            "applied": False,
+            "blocked_by_lock": True,
+            "reason": f"自愈拦截：锁定器件 {victim_ref} 禁止重接引脚 {victim_pin} 插入电平转换",
+        }
     victim_level = d.get("victim_level") or 3.3
     driver_v = d.get("driver_voltage") or 5.0
 
@@ -702,6 +789,7 @@ def _apply_insert_level_shifter(graph: HardwareSemanticGraph, patch: HealingPatc
         victim.pins[victim_pin] = new_name
     graph.nets[new_name] = NetEdge(name=new_name, voltage=float(victim_level))
 
+    gnd_net = _pick_ground_net(graph, victim)
     # 插入电平转换器件
     ref = _unique_ref(graph, "U_LVL")
     shifter = ComponentNode(
@@ -711,11 +799,11 @@ def _apply_insert_level_shifter(graph: HardwareSemanticGraph, patch: HealingPatc
         category="level_shifter",
         voltage_domain=f"{driver_v}V",
         max_io_voltage=float(driver_v),
-        pins={"VIN": net_name, "VOUT": new_name, "GND": "GND"},
+        pins={"VIN": net_name, "VOUT": new_name, "GND": gnd_net},
     )
     graph.components[ref] = shifter
     _ensure_net(graph, net_name)
-    _ensure_net(graph, "GND")
+    _ensure_net(graph, gnd_net)
     return {
         "patch_id": patch.patch_id,
         "action": patch.action,
@@ -732,20 +820,24 @@ def _apply_insert_level_shifter(graph: HardwareSemanticGraph, patch: HealingPatc
 
 
 def apply_healing_patches(
-    graph: HardwareSemanticGraph, report: AuditReport
+    graph: HardwareSemanticGraph,
+    report: AuditReport,
+    *,
+    respect_locks: bool = False,
 ) -> tuple[HardwareSemanticGraph, list[dict[str, Any]]]:
-    """深拷贝原图并应用所有 ``auto_fixable=True`` 的补丁，返回新图与变更日志。"""
+    """深拷贝原图并应用可自愈补丁；``respect_locks=True`` 时严格禁止篡改锁定器件/引脚。"""
     new_graph = copy.deepcopy(graph)
+    locked_refs = _locked_ref_set(graph) if respect_locks else set()
     log: list[dict[str, Any]] = []
     for f in report.findings:
         if not f.auto_fixable or f.patch is None:
             continue
         if f.patch.action in ("add_pull_down_resistor", "add_pull_up_resistor"):
-            entry = _apply_add_resistor(new_graph, f.patch)
+            entry = _apply_add_resistor(new_graph, f.patch, locked_refs=locked_refs)
         elif f.patch.action == "upgrade_capacitor_rating":
-            entry = _apply_upgrade_capacitor(new_graph, f.patch)
+            entry = _apply_upgrade_capacitor(new_graph, f.patch, locked_refs=locked_refs)
         elif f.patch.action == "insert_level_shifter":
-            entry = _apply_insert_level_shifter(new_graph, f.patch)
+            entry = _apply_insert_level_shifter(new_graph, f.patch, locked_refs=locked_refs)
         else:
             continue
         if entry:

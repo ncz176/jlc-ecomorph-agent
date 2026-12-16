@@ -5,8 +5,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import copy
 from dataclasses import dataclass, field
+import json
 from typing import Any
 
 from ..auditor import (
@@ -36,13 +38,17 @@ def _nearest_e24(values: list[float], target: float) -> float:
 
 
 def select_fb_divider(v_ref: float, v_out: float) -> tuple[float, float, float]:
-    """依据 ``V_out = V_ref * (1 + R1/R2)`` 选择标准 E24 阻值组合。
+    """依据 ``V_out = V_ref * (1 + R1/R2)`` 选择标准 E24 阻值组合（优先 10k~200k 工程常用阻值）。
 
-    返回 ``(r1_ohms, r2_ohms, achieved_v_out)``。
+    返回 ``(r1_ohms, r2_ohms, achieved_v_out)``；当 ``v_ref <= 0``、``v_out < v_ref`` 或无合法误差 <=5% 组合时抛出 ``ValueError``。
     """
-    ratio = max(0.0, v_out / v_ref - 1.0)
+    if v_ref <= 0.0:
+        raise ValueError(f"无效的基准电压 v_ref={v_ref}（必须 > 0）")
+    if v_out < v_ref:
+        raise ValueError(f"LDO 反馈分压目标 v_out={v_out}V 低于基准 v_ref={v_ref}V，升压分压不可实现")
+    ratio = v_out / v_ref - 1.0
     values = _e24_values()
-    best: tuple[float, float, float, float] | None = None
+    best: tuple[tuple[float, int, float], float, float, float] | None = None
     for r2 in values:
         if r2 < 1_000.0 or r2 > 1_000_000.0:
             continue
@@ -52,11 +58,19 @@ def select_fb_divider(v_ref: float, v_out: float) -> tuple[float, float, float]:
         r1 = _nearest_e24(values, target_r1)
         achieved = v_ref * (1.0 + r1 / r2)
         err = abs(achieved - v_out)
-        if best is None or err < best[0]:
-            best = (err, r1, r2, achieved)
+        # 相同电压精度下优先选用 10k~200k 工程实用阻值区间
+        in_preferred_band = 0 if 10_000.0 <= r2 <= 200_000.0 else 1
+        score = (round(err, 6), in_preferred_band, abs(r2 - 24_000.0))
+        if best is None or score < best[0]:
+            best = (score, r1, r2, achieved)
     if best is None:
-        return 0.0, 0.0, 0.0
-    return best[1], best[2], best[3]
+        raise ValueError(f"未能为 v_ref={v_ref}V / v_out={v_out}V 找到合法的 E24 反馈分压组合")
+    _, best_r1, best_r2, achieved = best
+    if abs(achieved - v_out) / max(v_out, 1e-9) > 0.05:
+        raise ValueError(
+            f"标准 E24 阻值组合误差超出 5% 阈值（目标 {v_out}V，最佳仅达 {achieved:.4f}V）"
+        )
+    return best_r1, best_r2, achieved
 
 
 def format_resistance(ohms: float) -> str:
@@ -361,7 +375,11 @@ def plan_incremental_eco(
                             f"operation[{i}] replace_component 替换引脚后丢失锁定网络 {touched_locked_nets}"
                         )
                         break
-            _apply_replace_component(work, op, changes, bom_delta)
+            try:
+                _apply_replace_component(work, op, changes, bom_delta)
+            except ValueError as exc:
+                blocked.append(f"operation[{i}] replace_component 参数非法：{exc}")
+                break
 
         elif kind == "remove_component":
             if not target:
@@ -394,12 +412,22 @@ def plan_incremental_eco(
             _apply_update_outline(work, op, changes)
 
         elif kind == "apply_safety_healing":
-            healed, log = apply_healing_patches(work, pre_audit)
+            current_audit = audit_semantic_graph(work)
+            healed, log = apply_healing_patches(work, current_audit, respect_locks=True)
             work = healed
+            blocked_patches = [e for e in log if e.get("blocked_by_lock")]
+            if blocked_patches:
+                locked_verification["locked_components_untouched"] = False
+                blocked.extend(
+                    str(e.get("reason") or f"自愈补丁 {e.get('target_ref')} 触及锁定约束")
+                    for e in blocked_patches
+                )
+                break
+            applied_count = sum(1 for e in log if e.get("applied"))
             changes.append(ECOChangeItem(
                 op="apply_safety_healing",
                 target_ref="<graph>",
-                description=f"应用电气安全自愈补丁 {len(log)} 处",
+                description=f"应用电气安全自愈补丁 {applied_count} 处",
                 param_changes=[dict(e) for e in log],
                 status="applied",
             ))
@@ -407,6 +435,25 @@ def plan_incremental_eco(
         else:
             blocked.append(f"operation[{i}] 未知操作类型：{kind}")
             break
+
+    # 权威性不变量后验核对：直接比对原始 graph 与改版后 work 的锁定对象快照
+    if not blocked:
+        for ref in sorted(locked_refs):
+            orig_comp = graph.components.get(ref)
+            cur_comp = work.components.get(ref)
+            if orig_comp is not None and (cur_comp is None or cur_comp.to_dict() != orig_comp.to_dict()):
+                locked_verification["locked_components_untouched"] = False
+                blocked.append(f"后验核对发现锁定器件 {ref} 被改写或删除")
+        if graph.constraints.outline_locked and work.constraints.board_size_mm != graph.constraints.board_size_mm:
+            locked_verification["outline_untouched"] = False
+            blocked.append("后验核对发现锁定板框尺寸被修改")
+        for lnet in sorted(locked_nets):
+            orig_refs_on_net = {e[0] for e in (graph.nets.get(lnet).endpoints if lnet in graph.nets else [])}
+            cur_refs_on_net = {e[0] for e in (work.nets.get(lnet).endpoints if lnet in work.nets else [])}
+            missing_refs = orig_refs_on_net - cur_refs_on_net
+            if missing_refs:
+                locked_verification["locked_nets_untouched"] = False
+                blocked.append(f"后验核对发现锁定网络 {lnet} 的原有器件连接被断开：{sorted(missing_refs)}")
 
     if blocked:
         return ECOPlan(
@@ -423,26 +470,29 @@ def plan_incremental_eco(
 
     post_audit = audit_semantic_graph(work)
 
-    # 新增的、无法自愈的 P0 失效 -> 回滚
-    pre_fatal_keys = {
-        f"{f.rule_id}::{f.evidence.get('refdes') or f.evidence.get('victim_ref') or f.evidence.get('net') or ''}"
-        for f in pre_audit.findings
-        if f.severity == "P0" and not f.auto_fixable
-    }
-    new_fatal: list[str] = []
-    for f in post_audit.findings:
-        if f.severity != "P0" or f.auto_fixable:
-            continue
-        key = f"{f.rule_id}::{f.evidence.get('refdes') or f.evidence.get('victim_ref') or f.evidence.get('net') or ''}"
-        if key not in pre_fatal_keys:
-            new_fatal.append(f"改版后引入无法自愈的 P0 失效：{f.rule_id} {f.title}（{f.message}）")
+    # 完整安全回归门禁：任何新增 P0/P1 隐患（无论是否可自愈）一律拦截回滚
+    def _finding_sig(f: Any) -> tuple[str, str, str]:
+        return (f.rule_id, f.severity, json.dumps(f.evidence, sort_keys=True, ensure_ascii=False))
 
-    if new_fatal:
+    pre_counts = Counter(_finding_sig(f) for f in pre_audit.findings if f.severity in ("P0", "P1"))
+    post_counts = Counter(_finding_sig(f) for f in post_audit.findings if f.severity in ("P0", "P1"))
+    regressions: list[str] = []
+    for f in post_audit.findings:
+        if f.severity not in ("P0", "P1"):
+            continue
+        sig = _finding_sig(f)
+        if post_counts[sig] > pre_counts[sig]:
+            pre_counts[sig] += 1  # 逐条比对多重集计数
+            regressions.append(
+                f"改版后引入新增 {f.severity} 安全隐患：{f.rule_id} {f.title}（{f.message}）"
+            )
+
+    if regressions:
         return ECOPlan(
             ok=False,
-            summary="ECO 规划触发电气安全回滚",
+            summary="ECO 规划触发电气安全回归回滚",
             changes=changes,
-            blocked_reasons=new_fatal,
+            blocked_reasons=regressions,
             requires_rollback=True,
             locked_verification=locked_verification,
             bom_delta=bom_delta,

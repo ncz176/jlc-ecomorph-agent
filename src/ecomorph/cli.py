@@ -9,8 +9,18 @@ import sys
 from typing import Any
 
 from . import __version__
-from .auditor import apply_healing_patches, audit_semantic_graph, load_semantic_graph
-from .bridge import LcedaCliDriver, TransactionGuard, detect_eda_cli
+from .auditor import (
+    SemanticGraphValidationError,
+    apply_healing_patches,
+    audit_semantic_graph,
+    load_semantic_graph,
+)
+from .bridge import (
+    LcedaCliDriver,
+    TransactionGuard,
+    detect_eda_cli,
+    extract_semantic_graph_from_eprj3,
+)
 from .eco import plan_incremental_eco, render_eco_markdown
 from .vendors import VENDOR_REGISTRY, BenchmarkRecord, export_vendor_matrix
 
@@ -65,8 +75,38 @@ def _cmd_detect(args: argparse.Namespace) -> int:
     return 0 if info.ok else 1
 
 
+def _load_graph_from_args(input_path: str | None, project_dir: str | None) -> Any:
+    if project_dir:
+        return extract_semantic_graph_from_eprj3(project_dir)
+    if input_path:
+        return load_semantic_graph(input_path)
+    raise SemanticGraphValidationError("必须提供 --input 或 --project-dir")
+
+
+def _cmd_extract(args: argparse.Namespace) -> int:
+    graph = extract_semantic_graph_from_eprj3(
+        args.project_dir,
+        netlist_json=args.netlist,
+        metadata_path=args.metadata,
+        auto_discover_metadata=not args.no_auto_metadata,
+    )
+    payload = graph.to_dict()
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.json or not args.output:
+        _print_json(payload)
+    else:
+        print(
+            f"[OK] 已从 .eprj3 提取语义图: {graph.project_name} "
+            f"({len(graph.components)} 器件, {len(graph.nets)} 网络) -> {args.output}"
+        )
+    return 0
+
+
 def _cmd_audit(args: argparse.Namespace) -> int:
-    graph = load_semantic_graph(args.input)
+    graph = _load_graph_from_args(args.input, getattr(args, "project_dir", None))
     report = audit_semantic_graph(graph)
     healed_graph = None
     patch_log: list[dict[str, Any]] = []
@@ -161,54 +201,50 @@ def _cmd_tx_demo(args: argparse.Namespace) -> int:
     return 0 if result.ok else 1
 
 
+def _load_benchmark_records() -> list[BenchmarkRecord]:
+    matrix_path = Path(__file__).resolve().parents[2] / "benchmarks" / "vendor_matrix.json"
+    if matrix_path.is_file():
+        try:
+            data = json.loads(matrix_path.read_text(encoding="utf-8"))
+            rows = data.get("records") or []
+            if rows:
+                return [
+                    BenchmarkRecord(
+                        vendor=str(r.get("vendor", "")),
+                        model=str(r.get("model", "")),
+                        task=str(r.get("task", "")),
+                        status=str(r.get("status", "")),
+                        score=float(r.get("score", 0.0)),
+                        pass_count=int(r.get("pass_count", 0)),
+                        total_count=int(r.get("total_count", 0)),
+                        duration_seconds=float(r.get("duration_seconds", 0.0)),
+                        notes=str(r.get("notes", "")),
+                    )
+                    for r in rows
+                ]
+        except Exception:
+            pass
+    return []
+
+
 def _cmd_vendors(args: argparse.Namespace) -> int:
-    records = [
-        BenchmarkRecord(
-            vendor="Google Gemini",
-            model="gemini-pro-orchestrator",
-            task="Phase1-UnitSuite",
-            status="planned_phase2",
-            score=0.0,
-            pass_count=0,
-            total_count=4,
-            duration_seconds=0.0,
-            notes="主控架构编排已就绪，Phase 2 执行实板统一样例横评",
-        ),
-        BenchmarkRecord(
-            vendor="OpenAI",
-            model="gpt-6.3-astra",
-            task="Phase1-UnitSuite",
-            status="planned_phase2",
-            score=0.0,
-            pass_count=0,
-            total_count=4,
-            duration_seconds=0.0,
-            notes="Phase 2 执行实板统一样例横评",
-        ),
-        BenchmarkRecord(
-            vendor="DeepSeek",
-            model="DeepSeek-V4-Pro",
-            task="Phase1-UnitSuite",
-            status="verified_unit",
-            score=1.0,
-            pass_count=20,
-            total_count=20,
-            duration_seconds=0.2,
-            notes="已完成语义图/安全规则/ECO模块研发与对抗测试通过",
-        ),
-    ]
+    records = _load_benchmark_records()
     exported: dict[str, str] | None = None
     if args.export_dir:
         exported = export_vendor_matrix(records, args.export_dir)
 
     if args.json:
-        _print_json({"vendors": VENDOR_REGISTRY, "exported": exported})
+        _print_json({"vendors": VENDOR_REGISTRY, "records": [r.to_dict() for r in records], "exported": exported})
     else:
         print(f"已内置 {len(VENDOR_REGISTRY)} 家全球大模型厂商兼容模板：")
         for idx, item in enumerate(VENDOR_REGISTRY, 1):
             print(
                 f"  {idx:2d}. {item['name']:18s} | {item['protocol']:28s} | {item['recommended_model']}"
             )
+        if records:
+            print(f"\n已加载 {len(records)} 条实测记录：")
+            for rec in records:
+                print(f"  - {rec.vendor} ({rec.model}): {rec.status} {rec.pass_count}/{rec.total_count} (score={rec.score:.2f})")
         if exported:
             print(f"\n已导出评测对比矩阵: {exported['json']} / {exported['markdown']}")
     return 0
@@ -228,8 +264,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_det.add_argument("--json", action="store_true")
     p_det.set_defaults(func=_cmd_detect)
 
+    p_ext = sub.add_parser("extract", help="从真实 JLCEDA Pro .eprj3 工程目录提取硬件语义图 JSON")
+    p_ext.add_argument("--project-dir", required=True, help=".eprj3 工程目录路径")
+    p_ext.add_argument("--netlist", default=None, help="可选的网表 JSON 文件路径")
+    p_ext.add_argument("--metadata", default=None, help="可选的 BOM / Build Report 元数据路径")
+    p_ext.add_argument("--no-auto-metadata", action="store_true", help="禁用自动同级元数据发现")
+    p_ext.add_argument("--output", default=None, help="导出语义图 JSON 文件路径")
+    p_ext.add_argument("--json", action="store_true")
+    p_ext.set_defaults(func=_cmd_extract)
+
     p_aud = sub.add_parser("audit", help="执行超越传统 ERC 的电气安全诊断与自愈补丁规划")
-    p_aud.add_argument("--input", required=True, help="语义图 JSON 文件路径")
+    p_aud_src = p_aud.add_mutually_exclusive_group(required=True)
+    p_aud_src.add_argument("--input", default=None, help="语义图 JSON 文件路径")
+    p_aud_src.add_argument("--project-dir", default=None, help="直接传入 .eprj3 工程目录执行提取与审查")
     p_aud.add_argument("--heal", action="store_true", help="同时应用可自愈补丁并输出复检报告")
     p_aud.add_argument("--heal-output", default=None, help="将自愈后的语义图写入指定 JSON 文件")
     p_aud.add_argument("--strict", action="store_true", help="存在未消除 P0/P1 隐患时返回非零退出码")
@@ -261,7 +308,14 @@ def main(argv: list[str] | None = None) -> int:
     _configure_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except SemanticGraphValidationError as exc:
+        if getattr(args, "json", False):
+            _print_json({"ok": False, "error": {"code": "SEMANTIC_GRAPH_VALIDATION_ERROR", "message": str(exc)}})
+        else:
+            print(f"[ERROR] 语义图输入校验失败：{exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

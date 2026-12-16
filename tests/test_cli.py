@@ -53,3 +53,30 @@ def test_cli_vendors_export(tmp_path: Path, capsys) -> None:
     assert len(captured["vendors"]) == 10
     assert Path(captured["exported"]["json"]).is_file()
     assert Path(captured["exported"]["markdown"]).is_file()
+
+
+def test_cli_extract_and_audit_project_dir(tmp_path: Path, capsys) -> None:
+    case01_v2 = Path(__file__).resolve().parents[1] / "cases" / "case01_usbc_555_breather" / "v2_healed_eprj3"
+    out_json = tmp_path / "extracted.json"
+    rc = main(["extract", "--project-dir", str(case01_v2), "--output", str(out_json), "--json"])
+    assert rc == 0
+    extracted = json.loads(capsys.readouterr().out)
+    assert out_json.is_file()
+    assert extracted["components"]["C1"]["rated_voltage"] == 16.0
+    assert "R_CC1" in extracted["components"]
+
+    rc2 = main(["audit", "--project-dir", str(case01_v2), "--strict", "--json"])
+    assert rc2 == 0
+    audited = json.loads(capsys.readouterr().out)
+    assert audited["audit"]["passed"] is True
+    assert audited["audit"]["total_findings"] == 0
+
+
+def test_cli_typo_field_returns_exit_2_json_error(tmp_path: Path, capsys) -> None:
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"components": {"C1": {"category": "capacitor", "rated_volatge": 6.3}}}), encoding="utf-8")
+    rc = main(["audit", "--input", str(bad), "--json"])
+    assert rc == 2
+    err_obj = json.loads(capsys.readouterr().out)
+    assert err_obj["ok"] is False
+    assert err_obj["error"]["code"] == "SEMANTIC_GRAPH_VALIDATION_ERROR"

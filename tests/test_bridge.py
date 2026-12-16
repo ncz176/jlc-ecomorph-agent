@@ -202,3 +202,23 @@ def test_transaction_guard_commit_persists_changes(tmp_path: Path) -> None:
         assert diff.modified == ["board.eprj3"]
 
     assert target.read_text(encoding="utf-8") == "V2"
+
+
+def test_transaction_guard_preserves_snapshot_on_hash_mismatch(tmp_path: Path) -> None:
+    """回归验证：当回滚后 SHA-256 校验失败时，严禁销毁快照目录，保留最后一份正确拷贝。"""
+    proj = tmp_path / "mismatch_eprj3"
+    proj.mkdir()
+    target = proj / "board.eprj3"
+    target.write_text("ORIG", encoding="utf-8")
+
+    guard = TransactionGuard(proj, backup_root=tmp_path / "backups")
+    manifest = guard.begin()
+    snap_dir = Path(manifest.snapshot_dir)
+    assert snap_dir.is_dir()
+
+    # 篡改快照文件导致回滚后 SHA-256 与清单不一致
+    (snap_dir / "board.eprj3").write_text("CORRUPTED_SNAP", encoding="utf-8")
+    res = guard.rollback(cleanup_backup=True)
+    assert res.ok is False
+    assert res.verified_restore is False
+    assert snap_dir.is_dir(), "校验失败时不得删除备份快照目录"

@@ -14,9 +14,12 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+
 from ecomorph.auditor import (
     AuditReport,
     HardwareSemanticGraph,
+    SemanticGraphValidationError,
     apply_healing_patches,
     audit_semantic_graph,
     load_semantic_graph,
@@ -510,4 +513,112 @@ def test_adversarial_locked_fb_resistor_blocked():
     assert plan.locked_verification["locked_components_untouched"] is False
     assert any("R1" in reason for reason in plan.blocked_reasons)
     assert graph.components["R1"].value == "18k"
+
+
+# ---------------------------------------------------------------------------
+# 跨模型独立代码审核发现的高/中危边界回归测试
+# ---------------------------------------------------------------------------
+
+
+def test_regression_locked_component_blocked_in_eco_healing():
+    """H1: apply_safety_healing 不得修改锁定电容耐压或锁定 USB-C 悬空引脚。"""
+    g = load_semantic_graph({
+        "components": {
+            "C9": {"category": "capacitor", "value": "10uF", "rated_voltage": 6.3, "locked": True, "pins": {"1": "5V", "2": "GND"}},
+            "J1": {"category": "usb_c", "locked": True, "pins": {"VBUS": "5V", "GND": "GND", "CC1": "", "CC2": "CC2"}},
+        },
+        "nets": {"5V": {"voltage": 5.0}, "GND": {"voltage": 0.0}, "CC2": {}},
+        "constraints": {"locked_components": ["C9", "J1"]},
+    })
+    plan = plan_incremental_eco(g, {"operations": [{"op": "apply_safety_healing"}]})
+    assert plan.ok is False
+    assert plan.requires_rollback is True
+    assert plan.locked_verification["locked_components_untouched"] is False
+    assert any("C9" in r or "J1" in r for r in plan.blocked_reasons)
+
+
+def test_regression_gate_blocks_new_fixable_p0_or_p1():
+    """H2: ECO 若移除唯一 5.1kΩ 下拉引入可自愈的 P0 违例，同样必须拦截并要求回滚。"""
+    g = load_semantic_graph({
+        "components": {
+            "J1": {"category": "usb_c", "pins": {"VBUS": "5V", "GND": "GND", "CC1": "CC1", "CC2": "CC2"}},
+            "R_CC1": {"category": "resistor", "value": "5.1k", "pins": {"1": "CC1", "2": "GND"}},
+            "R_CC2": {"category": "resistor", "value": "5.1k", "pins": {"1": "CC2", "2": "GND"}},
+            "R_TMP": {"category": "resistor", "value": "5.1k", "pins": {"1": "CC1", "2": "GND"}},
+        },
+        "nets": {"5V": {"voltage": 5.0}, "GND": {"voltage": 0.0}, "CC1": {}, "CC2": {}},
+    })
+    # 移除两颗均接 CC1 的电阻后，R-PWR-01（可自愈 P0）将出现
+    g_single = load_semantic_graph({
+        "components": {
+            "J1": {"category": "usb_c", "pins": {"VBUS": "5V", "GND": "GND", "CC1": "CC1", "CC2": "CC2"}},
+            "R_CC1": {"category": "resistor", "value": "5.1k", "pins": {"1": "CC1", "2": "GND"}},
+            "R_CC2": {"category": "resistor", "value": "5.1k", "pins": {"1": "CC2", "2": "GND"}},
+        },
+        "nets": {"5V": {"voltage": 5.0}, "GND": {"voltage": 0.0}, "CC1": {}, "CC2": {}},
+    })
+    assert g is not None
+    plan = plan_incremental_eco(g_single, {"operations": [{"op": "remove_component", "target_ref": "R_CC1"}]})
+    assert plan.ok is False
+    assert plan.requires_rollback is True
+    assert any("R-PWR-01" in r for r in plan.blocked_reasons)
+
+
+def test_regression_select_fb_divider_invalid_target_raises_and_blocks_eco():
+    """H3: v_out < v_ref 或 v_ref <= 0 必须显式报错拦截，禁止静默写入 '0' 欧姆。"""
+    with pytest.raises(ValueError):
+        select_fb_divider(0.8, 0.5)
+    with pytest.raises(ValueError):
+        select_fb_divider(0.0, 3.3)
+
+    g = _graph_b()
+    plan = plan_incremental_eco(g, {
+        "operations": [{
+            "op": "replace_component",
+            "target_ref": "U2",
+            "new": {"part_number": "LDO-LOW", "category": "ldo"},
+            "recalc_fb_divider": {"v_ref": 1.2, "v_out": 0.8, "r1": "R1", "r2": "R2"},
+        }],
+    })
+    assert plan.ok is False
+    assert plan.requires_rollback is True
+    assert g.components["R1"].value == "18k"
+
+
+def test_regression_semantic_graph_fail_closed_on_typo_and_bad_types():
+    """H4 & M-type: 未知/拼写错误字段或非法电压类型必须 Fail-Closed 抛出 SemanticGraphValidationError。"""
+    with pytest.raises(SemanticGraphValidationError, match="rated_volatge"):
+        load_semantic_graph({
+            "components": {"C1": {"category": "capacitor", "rated_volatge": 6.3, "pins": {"1": "5V", "2": "GND"}}},
+            "nets": {"5V": {"voltage": 5.0}, "GND": {"voltage": 0.0}},
+        })
+    with pytest.raises(SemanticGraphValidationError):
+        load_semantic_graph({
+            "components": {"U1": {"category": "mcu", "max_io_voltage": "INVALID", "pins": {"A": "5V"}}},
+        })
+
+
+def test_regression_spi_sclk_negative_rail_pd_controller_agnd_and_hv_cap():
+    """M-family: SPI_SCLK、-5V 负轨、PD 控制器、AGND 唯一地网、>50V 电容降额均不得误报或破坏。"""
+    g = load_semantic_graph({
+        "components": {
+            "J1": {"category": "usb_c", "pins": {"CC1": "CC1", "GND": "AGND"}},
+            "U_PD": {"category": "pd_controller", "pins": {"CC1": "CC1", "CC2": "CC2", "GND": "AGND"}},
+            "U_MCU": {"category": "mcu", "voltage_domain": "3.3V", "pins": {"SCLK": "SPI_SCLK", "GND": "AGND"}},
+            "C_HV": {"category": "capacitor", "rated_voltage": 25.0, "pins": {"1": "48V", "2": "AGND"}},
+        },
+        "nets": {"AGND": {"voltage": 0.0}, "CC1": {}, "CC2": {}, "SPI_SCLK": {}, "48V": {"voltage": 48.0}, "-5V": {}},
+    })
+    rep = audit_semantic_graph(g)
+    by_rule = [f for f in rep.findings]
+    # 不得把 SPI_SCLK 当作 I2C，也不得把 U_PD 当 USB-C 接口
+    assert not any(f.rule_id == "R-BUS-01" for f in by_rule)
+    assert all(f.evidence.get("refdes") != "U_PD" for f in by_rule if f.rule_id == "R-PWR-01")
+    # 48V 电容升级应选 100V (>= 2*48V) 且 J1 补丁必须接入 AGND 而非造新 GND
+    cap_f = next(f for f in by_rule if f.rule_id == "R-CAP-01")
+    assert cap_f.patch is not None and cap_f.patch.details["new_rated_voltage"] == 100.0
+    healed, _ = apply_healing_patches(g, rep)
+    assert "GND" not in healed.nets
+    assert healed.components["R_CC1"].pins["2"] == "AGND"
+
 

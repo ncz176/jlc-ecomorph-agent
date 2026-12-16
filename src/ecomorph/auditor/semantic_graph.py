@@ -295,12 +295,44 @@ class HardwareSemanticGraph:
 
 
 # ---------------------------------------------------------------------------
-# 加载
+# 加载（Fail-Closed 输入校验）
 # ---------------------------------------------------------------------------
 
 
+class SemanticGraphValidationError(ValueError):
+    """语义图 JSON 结构非法、存在未知字段或类型无效时抛出。"""
+
+
+_FLOAT_COMPONENT_FIELDS = {
+    "max_io_voltage",
+    "rated_voltage",
+    "v_in",
+    "v_out",
+    "dropout_v",
+    "i_load_ma",
+    "theta_ja",
+    "max_temp_c",
+    "ambient_temp_c",
+}
+_ALLOWED_NET_FIELDS = {"name", "voltage", "bus_type", "endpoints"}
+_ALLOWED_CONSTRAINT_FIELDS = {"outline_locked", "board_size_mm", "locked_components", "locked_nets"}
+
+
+def _coerce_optional_float(val: Any, context: str) -> float | None:
+    if val is None:
+        return None
+    if isinstance(val, bool):
+        raise SemanticGraphValidationError(f"{context} 不能为布尔值")
+    if isinstance(val, (int, float)):
+        return float(val)
+    parsed = parse_voltage(val)
+    if parsed is not None:
+        return parsed
+    raise SemanticGraphValidationError(f"{context} 不是有效的数值或电压字符串：{val!r}")
+
+
 def load_semantic_graph(source: dict | str | Path) -> HardwareSemanticGraph:
-    """从 JSON 文件路径或 dict 构建语义图，并双向推导连接关系。"""
+    """从 JSON 文件路径或 dict 构建语义图（严格校验未知字段与数值类型），并双向推导连接关系。"""
     if isinstance(source, (str, Path)):
         path = Path(source)
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -310,32 +342,69 @@ def load_semantic_graph(source: dict | str | Path) -> HardwareSemanticGraph:
         raise TypeError(
             f"source 必须是 dict / str / Path，收到 {type(source).__name__}"
         )
+    if not isinstance(data, dict):
+        raise SemanticGraphValidationError("语义图顶层 JSON 必须是对象（dict）")
+
+    raw_components = data.get("components", {})
+    if raw_components is None:
+        raw_components = {}
+    if not isinstance(raw_components, dict):
+        raise SemanticGraphValidationError("components 必须是对象（dict）")
 
     component_fields = {f.name for f in fields(ComponentNode)}
     components: dict[str, ComponentNode] = {}
-    for ref, raw in data.get("components", {}).items():
+    for ref, raw in raw_components.items():
         if not isinstance(raw, dict):
-            raw = {}
-        kwargs = {k: v for k, v in raw.items() if k in component_fields and k != "refdes"}
+            raise SemanticGraphValidationError(f"器件 {ref} 的定义必须是对象（dict），实际为 {type(raw).__name__}")
+        unknown = sorted(k for k in raw.keys() if k not in component_fields and k not in {"id", "ref"})
+        if unknown:
+            raise SemanticGraphValidationError(
+                f"器件 {ref} 包含未知或疑似拼写错误字段：{unknown}（拒绝静默忽略）"
+            )
+        kwargs: dict[str, Any] = {}
+        for k, v in raw.items():
+            if k not in component_fields or k == "refdes":
+                continue
+            if k in _FLOAT_COMPONENT_FIELDS:
+                kwargs[k] = _coerce_optional_float(v, f"components[{ref!r}].{k}")
+            else:
+                kwargs[k] = v
         components[ref] = ComponentNode(refdes=ref, **kwargs)
 
+    raw_nets = data.get("nets", {})
+    if raw_nets is None:
+        raw_nets = {}
+    if not isinstance(raw_nets, dict):
+        raise SemanticGraphValidationError("nets 必须是对象（dict）")
+
     nets: dict[str, NetEdge] = {}
-    for name, raw in data.get("nets", {}).items():
+    for name, raw in raw_nets.items():
         if not isinstance(raw, dict):
-            raw = {}
-        endpoints = [tuple(e) for e in raw.get("endpoints", []) if e]
+            raise SemanticGraphValidationError(f"网络 {name} 的定义必须是对象（dict），实际为 {type(raw).__name__}")
+        unknown_net = sorted(k for k in raw.keys() if k not in _ALLOWED_NET_FIELDS)
+        if unknown_net:
+            raise SemanticGraphValidationError(f"网络 {name} 包含未知字段：{unknown_net}")
+        endpoints = [tuple(e) for e in raw.get("endpoints", []) if isinstance(e, (list, tuple)) and len(e) == 2]
         nets[name] = NetEdge(
             name=name,
-            voltage=raw.get("voltage"),
+            voltage=_coerce_optional_float(raw.get("voltage"), f"nets[{name!r}].voltage"),
             bus_type=raw.get("bus_type", ""),
             endpoints=endpoints,
         )
 
-    c = data.get("constraints", {}) or {}
+    c = data.get("constraints", {})
+    if c is None:
+        c = {}
+    if not isinstance(c, dict):
+        raise SemanticGraphValidationError("constraints 必须是对象（dict）")
+    unknown_c = sorted(k for k in c.keys() if k not in _ALLOWED_CONSTRAINT_FIELDS)
+    if unknown_c:
+        raise SemanticGraphValidationError(f"constraints 包含未知字段：{unknown_c}")
+
     board_size = c.get("board_size_mm")
     constraints = BoardConstraints(
         outline_locked=bool(c.get("outline_locked", False)),
-        board_size_mm=tuple(board_size) if board_size else None,
+        board_size_mm=tuple(float(x) for x in board_size) if board_size else None,
         locked_components=[str(x) for x in c.get("locked_components", [])],
         locked_nets=[str(x) for x in c.get("locked_nets", [])],
     )

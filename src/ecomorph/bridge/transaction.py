@@ -166,7 +166,11 @@ class TransactionGuard:
         )
 
     def rollback(self, cleanup_backup: bool = True) -> TransactionResult:
-        """Restore the project directory byte-for-byte from snapshot and verify SHA-256."""
+        """Restore the project directory byte-for-byte from snapshot via staging and verify SHA-256.
+
+        On verification failure, the backup snapshot is always preserved to avoid destroying
+        the last known-good copy.
+        """
         if self._manifest is None:
             raise RuntimeError("Transaction has not begun yet.")
         if self._closed:
@@ -175,27 +179,43 @@ class TransactionGuard:
         snap_dir = Path(self._manifest.snapshot_dir)
         diff_before_restore = self.diff()
 
-        for entry in list(self.project_dir.iterdir()):
-            if entry.name in _IGNORED_NAMES:
-                continue
-            if entry.is_dir():
-                shutil.rmtree(entry)
-            else:
-                entry.unlink()
+        uid = uuid.uuid4().hex[:8]
+        stage_dir = self.project_dir.parent / f".ecomorph_restore_{uid}"
+        old_dir = self.project_dir.parent / f".ecomorph_old_{uid}"
 
-        for item in snap_dir.iterdir():
-            target = self.project_dir / item.name
-            if item.is_dir():
-                shutil.copytree(item, target)
-            else:
-                shutil.copy2(item, target)
+        # Step 1: Materialize snapshot into staging directory before touching live project_dir
+        shutil.copytree(snap_dir, stage_dir)
 
+        try:
+            old_dir.mkdir(parents=True, exist_ok=True)
+            for entry in list(self.project_dir.iterdir()):
+                if entry.name in _IGNORED_NAMES:
+                    continue
+                shutil.move(str(entry), str(old_dir / entry.name))
+
+            for item in list(stage_dir.iterdir()):
+                shutil.move(str(item), str(self.project_dir / item.name))
+        except Exception as exc:
+            # Best-effort restore from old_dir if move failed mid-way
+            if old_dir.exists():
+                for entry in list(self.project_dir.iterdir()):
+                    if entry.name not in _IGNORED_NAMES:
+                        shutil.rmtree(entry, ignore_errors=True) if entry.is_dir() else entry.unlink(missing_ok=True)
+                for item in list(old_dir.iterdir()):
+                    shutil.move(str(item), str(self.project_dir / item.name))
+                shutil.rmtree(old_dir, ignore_errors=True)
+            shutil.rmtree(stage_dir, ignore_errors=True)
+            raise exc
+
+        shutil.rmtree(stage_dir, ignore_errors=True)
         post_hashes, _ = _scan_project(self.project_dir)
         verified = post_hashes == self._manifest.file_hashes
         self._closed = True
 
-        if cleanup_backup:
-            self._cleanup_snapshot_dir()
+        if verified:
+            shutil.rmtree(old_dir, ignore_errors=True)
+            if cleanup_backup:
+                self._cleanup_snapshot_dir()
 
         return TransactionResult(
             ok=verified,
@@ -206,7 +226,7 @@ class TransactionGuard:
             diff=diff_before_restore,
             pre_hashes=dict(self._manifest.file_hashes),
             post_hashes=post_hashes,
-            error=self.failure_reason if verified else "Post-rollback SHA-256 verification mismatch.",
+            error=self.failure_reason if verified else "Post-rollback SHA-256 verification mismatch (snapshot preserved).",
         )
 
     def commit(self, cleanup_backup: bool = True) -> TransactionResult:
