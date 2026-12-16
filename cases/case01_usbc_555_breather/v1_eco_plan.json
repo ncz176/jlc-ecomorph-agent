@@ -1,0 +1,176 @@
+{
+  "ok": true,
+  "summary": "ECO 规划成功，锁定约束未受破坏",
+  "changes": [
+    {
+      "op": "apply_safety_healing",
+      "target_ref": "<graph>",
+      "description": "应用电气安全自愈补丁 3 处",
+      "from_value": null,
+      "to_value": null,
+      "pin_map": {},
+      "param_changes": [
+        {
+          "patch_id": "P001",
+          "action": "add_pull_down_resistor",
+          "target_ref": "R_CC1",
+          "applied": true,
+          "description": "为 CC1 添加 R_CC1（5.1kΩ 0402 下拉到 GND）",
+          "details": {
+            "value": "5.1k",
+            "footprint": "0402",
+            "pins": {
+              "1": "CC1",
+              "2": "GND"
+            }
+          }
+        },
+        {
+          "patch_id": "P002",
+          "action": "add_pull_down_resistor",
+          "target_ref": "R_CC2",
+          "applied": true,
+          "description": "为 CC2 添加 R_CC2（5.1kΩ 0402 下拉到 GND）",
+          "details": {
+            "value": "5.1k",
+            "footprint": "0402",
+            "pins": {
+              "1": "CC2",
+              "2": "GND"
+            }
+          }
+        },
+        {
+          "patch_id": "P003",
+          "action": "upgrade_capacitor_rating",
+          "target_ref": "C1",
+          "applied": true,
+          "description": "将 C1 耐压由 6.3V 升级为 10.0V",
+          "details": {
+            "old_rated_voltage": 6.3,
+            "new_rated_voltage": 10.0
+          }
+        }
+      ],
+      "status": "applied"
+    }
+  ],
+  "blocked_reasons": [],
+  "requires_rollback": false,
+  "locked_verification": {
+    "locked_components_untouched": true,
+    "locked_nets_untouched": true,
+    "outline_untouched": true,
+    "checked_locked_components": [
+      "J1",
+      "U1"
+    ],
+    "checked_locked_nets": [
+      "GND"
+    ],
+    "outline_locked": true
+  },
+  "bom_delta": [],
+  "pre_audit": {
+    "project_name": "USBC_555_Breather_Case01",
+    "total_findings": 3,
+    "p0_count": 2,
+    "p1_count": 1,
+    "p2_count": 0,
+    "passed": false,
+    "findings": [
+      {
+        "rule_id": "R-PWR-01",
+        "severity": "P0",
+        "title": "USB-C CC 引脚缺少独立 5.1kΩ 下拉电阻",
+        "evidence": {
+          "refdes": "J1",
+          "pin": "CC1",
+          "net": "CC1"
+        },
+        "message": "Type-C 接口 J1 的 CC1（网络 CC1）缺少 约 5.1kΩ（4.7k~5.6k）下拉到 GND 的独立电阻，可能导致无法被主机识别/供电。",
+        "auto_fixable": true,
+        "patch": {
+          "patch_id": "P001",
+          "rule_id": "R-PWR-01",
+          "action": "add_pull_down_resistor",
+          "target_ref": "R_CC1",
+          "description": "为 CC1 添加 R_CC1（5.1kΩ 0402 下拉到 GND）",
+          "details": {
+            "refdes": "R_CC1",
+            "value": "5.1k",
+            "footprint": "0402",
+            "net": "CC1",
+            "gnd": "GND",
+            "pin": "CC1",
+            "host_ref": "J1"
+          }
+        }
+      },
+      {
+        "rule_id": "R-PWR-01",
+        "severity": "P0",
+        "title": "USB-C CC 引脚缺少独立 5.1kΩ 下拉电阻",
+        "evidence": {
+          "refdes": "J1",
+          "pin": "CC2",
+          "net": "CC2"
+        },
+        "message": "Type-C 接口 J1 的 CC2（网络 CC2）缺少 约 5.1kΩ（4.7k~5.6k）下拉到 GND 的独立电阻，可能导致无法被主机识别/供电。",
+        "auto_fixable": true,
+        "patch": {
+          "patch_id": "P002",
+          "rule_id": "R-PWR-01",
+          "action": "add_pull_down_resistor",
+          "target_ref": "R_CC2",
+          "description": "为 CC2 添加 R_CC2（5.1kΩ 0402 下拉到 GND）",
+          "details": {
+            "refdes": "R_CC2",
+            "value": "5.1k",
+            "footprint": "0402",
+            "net": "CC2",
+            "gnd": "GND",
+            "pin": "CC2",
+            "host_ref": "J1"
+          }
+        }
+      },
+      {
+        "rule_id": "R-CAP-01",
+        "severity": "P1",
+        "title": "电容耐压/降额不足",
+        "evidence": {
+          "refdes": "C1",
+          "v_net": 5.0,
+          "rated_voltage": 6.3,
+          "required_derated": 10.0
+        },
+        "message": "C1 额定耐压 6.3V 低于 5.0V×1.5 降额要求，降额不足。",
+        "auto_fixable": true,
+        "patch": {
+          "patch_id": "P003",
+          "rule_id": "R-CAP-01",
+          "action": "upgrade_capacitor_rating",
+          "target_ref": "C1",
+          "description": "将 C1 耐压由 6.3V 升级为 10.0V",
+          "details": {
+            "refdes": "C1",
+            "old_rated_voltage": 6.3,
+            "v_net": 5.0,
+            "new_rated_voltage": 10.0
+          }
+        }
+      }
+    ]
+  },
+  "post_audit": {
+    "project_name": "USBC_555_Breather_Case01",
+    "total_findings": 0,
+    "p0_count": 0,
+    "p1_count": 0,
+    "p2_count": 0,
+    "passed": true,
+    "findings": []
+  },
+  "eco_markdown_path": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\ECO.md"
+}

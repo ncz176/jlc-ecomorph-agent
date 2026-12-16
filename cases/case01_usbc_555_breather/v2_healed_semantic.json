@@ -1,0 +1,263 @@
+{
+  "project_name": "USBC_555_Breather_Case01",
+  "components": {
+    "J1": {
+      "refdes": "J1",
+      "name": "USB_C_16P",
+      "value": "",
+      "part_number": "TYPE-C-31-M-12",
+      "footprint": "",
+      "category": "usb_c",
+      "voltage_domain": "",
+      "max_io_voltage": null,
+      "rated_voltage": null,
+      "v_in": null,
+      "v_out": null,
+      "dropout_v": null,
+      "i_load_ma": null,
+      "theta_ja": null,
+      "max_temp_c": 125.0,
+      "ambient_temp_c": 25.0,
+      "pins": {
+        "VBUS": "VBUS",
+        "GND": "GND",
+        "CC1": "CC1",
+        "CC2": "CC2"
+      },
+      "locked": true,
+      "attributes": {}
+    },
+    "U_USB": {
+      "refdes": "U_USB",
+      "name": "USB_VBUS_RAIL",
+      "value": "",
+      "part_number": "",
+      "footprint": "",
+      "category": "power",
+      "voltage_domain": "5.0V",
+      "max_io_voltage": null,
+      "rated_voltage": null,
+      "v_in": null,
+      "v_out": 5.0,
+      "dropout_v": null,
+      "i_load_ma": null,
+      "theta_ja": null,
+      "max_temp_c": 125.0,
+      "ambient_temp_c": 25.0,
+      "pins": {
+        "VOUT": "VBUS",
+        "GND": "GND"
+      },
+      "locked": false,
+      "attributes": {}
+    },
+    "C1": {
+      "refdes": "C1",
+      "name": "C_VBUS_BULK",
+      "value": "10uF",
+      "part_number": "",
+      "footprint": "",
+      "category": "capacitor",
+      "voltage_domain": "",
+      "max_io_voltage": null,
+      "rated_voltage": 10.0,
+      "v_in": null,
+      "v_out": null,
+      "dropout_v": null,
+      "i_load_ma": null,
+      "theta_ja": null,
+      "max_temp_c": 125.0,
+      "ambient_temp_c": 25.0,
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "locked": false,
+      "attributes": {}
+    },
+    "U1": {
+      "refdes": "U1",
+      "name": "NE555DR",
+      "value": "",
+      "part_number": "NE555DR",
+      "footprint": "",
+      "category": "timer",
+      "voltage_domain": "5.0V",
+      "max_io_voltage": null,
+      "rated_voltage": null,
+      "v_in": null,
+      "v_out": null,
+      "dropout_v": null,
+      "i_load_ma": null,
+      "theta_ja": null,
+      "max_temp_c": 125.0,
+      "ambient_temp_c": 25.0,
+      "pins": {
+        "VCC": "VBUS",
+        "GND": "GND",
+        "OUT": "PWM_OUT"
+      },
+      "locked": true,
+      "attributes": {}
+    },
+    "R_CC1": {
+      "refdes": "R_CC1",
+      "name": "R_CC1",
+      "value": "5.1k",
+      "part_number": "",
+      "footprint": "0402",
+      "category": "resistor",
+      "voltage_domain": "",
+      "max_io_voltage": null,
+      "rated_voltage": null,
+      "v_in": null,
+      "v_out": null,
+      "dropout_v": null,
+      "i_load_ma": null,
+      "theta_ja": null,
+      "max_temp_c": 125.0,
+      "ambient_temp_c": 25.0,
+      "pins": {
+        "1": "CC1",
+        "2": "GND"
+      },
+      "locked": false,
+      "attributes": {}
+    },
+    "R_CC2": {
+      "refdes": "R_CC2",
+      "name": "R_CC2",
+      "value": "5.1k",
+      "part_number": "",
+      "footprint": "0402",
+      "category": "resistor",
+      "voltage_domain": "",
+      "max_io_voltage": null,
+      "rated_voltage": null,
+      "v_in": null,
+      "v_out": null,
+      "dropout_v": null,
+      "i_load_ma": null,
+      "theta_ja": null,
+      "max_temp_c": 125.0,
+      "ambient_temp_c": 25.0,
+      "pins": {
+        "1": "CC2",
+        "2": "GND"
+      },
+      "locked": false,
+      "attributes": {}
+    }
+  },
+  "nets": {
+    "VBUS": {
+      "name": "VBUS",
+      "voltage": 5.0,
+      "bus_type": "",
+      "endpoints": [
+        [
+          "J1",
+          "VBUS"
+        ],
+        [
+          "U_USB",
+          "VOUT"
+        ],
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "U1",
+          "VCC"
+        ]
+      ]
+    },
+    "GND": {
+      "name": "GND",
+      "voltage": 0.0,
+      "bus_type": "",
+      "endpoints": [
+        [
+          "J1",
+          "GND"
+        ],
+        [
+          "U_USB",
+          "GND"
+        ],
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "U1",
+          "GND"
+        ],
+        [
+          "R_CC1",
+          "2"
+        ],
+        [
+          "R_CC2",
+          "2"
+        ]
+      ]
+    },
+    "CC1": {
+      "name": "CC1",
+      "voltage": null,
+      "bus_type": "",
+      "endpoints": [
+        [
+          "J1",
+          "CC1"
+        ],
+        [
+          "R_CC1",
+          "1"
+        ]
+      ]
+    },
+    "CC2": {
+      "name": "CC2",
+      "voltage": null,
+      "bus_type": "",
+      "endpoints": [
+        [
+          "J1",
+          "CC2"
+        ],
+        [
+          "R_CC2",
+          "1"
+        ]
+      ]
+    },
+    "PWM_OUT": {
+      "name": "PWM_OUT",
+      "voltage": 5.0,
+      "bus_type": "",
+      "endpoints": [
+        [
+          "U1",
+          "OUT"
+        ]
+      ]
+    }
+  },
+  "constraints": {
+    "outline_locked": true,
+    "board_size_mm": [
+      40.64,
+      25.4
+    ],
+    "locked_components": [
+      "J1",
+      "U1"
+    ],
+    "locked_nets": [
+      "GND"
+    ]
+  }
+}

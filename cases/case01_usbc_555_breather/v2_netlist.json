@@ -1,0 +1,237 @@
+{
+  "version": "2.0.0",
+  "projectId": "a8e254e947e39a5e2b14bd3de9a79b2a6f3632db8ca49bc6e5b5762ae8b7861e",
+  "parts": [
+    {
+      "ref": "C1",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "TRIG",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "CTRL",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "BASE",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "D1",
+      "name": "LED",
+      "device": "LED",
+      "footprint": "LED0603",
+      "pins": {
+        "1": "LED_A",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "name": "USB_C_16P",
+      "device": "USB_C_16P",
+      "footprint": "USB-C_SMD-TYPE-C-31-M-12_1_PWR",
+      "pins": {
+        "B1A12": "GND",
+        "A1B12": "GND",
+        "B4A9": "VBUS",
+        "A4B9": "VBUS",
+        "B5": "CC2",
+        "A5": "CC1"
+      }
+    },
+    {
+      "ref": "Q1",
+      "name": "SS8050",
+      "device": "SS8050",
+      "footprint": "SOT23-3_L3.8-W3.3-P1.90",
+      "pins": {
+        "1": "BASE",
+        "2": "LED_E",
+        "3": "VBUS"
+      }
+    },
+    {
+      "ref": "R1",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "VBUS",
+        "2": "DISCH"
+      }
+    },
+    {
+      "ref": "R2",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "DISCH",
+        "2": "TRIG"
+      }
+    },
+    {
+      "ref": "R3",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "PWM_OUT",
+        "2": "BASE"
+      }
+    },
+    {
+      "ref": "R4",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "LED_E",
+        "2": "LED_A"
+      }
+    },
+    {
+      "ref": "R_CC1",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "CC1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_CC2",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "CC2",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "U1",
+      "name": "NE555DR",
+      "device": "NE555DR",
+      "footprint": "SOP-8_L8.1-W5.1-P1.27",
+      "pins": {
+        "1": "GND",
+        "2": "TRIG",
+        "3": "PWM_OUT",
+        "4": "VBUS",
+        "5": "CTRL",
+        "6": "TRIG",
+        "7": "DISCH",
+        "8": "VBUS"
+      }
+    }
+  ],
+  "nets": {
+    "BASE": [
+      "C5.1",
+      "Q1.1",
+      "R3.2"
+    ],
+    "CC1": [
+      "J1.A5",
+      "R_CC1.1"
+    ],
+    "CC2": [
+      "J1.B5",
+      "R_CC2.1"
+    ],
+    "CTRL": [
+      "C4.1",
+      "U1.5"
+    ],
+    "DISCH": [
+      "R1.2",
+      "R2.1",
+      "U1.7"
+    ],
+    "GND": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "D1.2",
+      "J1.A1B12",
+      "J1.B1A12",
+      "R_CC1.2",
+      "R_CC2.2",
+      "U1.1"
+    ],
+    "LED_A": [
+      "D1.1",
+      "R4.2"
+    ],
+    "LED_E": [
+      "Q1.2",
+      "R4.1"
+    ],
+    "PWM_OUT": [
+      "R3.1",
+      "U1.3"
+    ],
+    "TRIG": [
+      "C3.1",
+      "R2.2",
+      "U1.2",
+      "U1.6"
+    ],
+    "VBUS": [
+      "C1.1",
+      "C2.1",
+      "J1.A4B9",
+      "J1.B4A9",
+      "Q1.3",
+      "R1.1",
+      "U1.4",
+      "U1.8"
+    ]
+  },
+  "stats": {
+    "parts": 15,
+    "pins": 41,
+    "nets": 11
+  }
+}

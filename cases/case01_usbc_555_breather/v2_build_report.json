@@ -1,0 +1,339 @@
+{
+  "dir": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_eprj3",
+  "design": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_design.json",
+  "name": "USBC_555_Breather_V2",
+  "schematic": {
+    "parts": 15,
+    "blocks": [],
+    "wiring": "ai-authored",
+    "segments": 51,
+    "flags": 15,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 15,
+    "mode": "placed-only",
+    "source": "record-emitter",
+    "layout": "ai-authored",
+    "tracks": 0,
+    "vias": 0,
+    "board": {
+      "width": 1600,
+      "height": 1000
+    },
+    "rats": 11
+  },
+  "bom": [
+    {
+      "ref": "J1",
+      "device": "USB_C_16P",
+      "value": "TYPE-C-16P",
+      "footprint": "FP_USB-C_SMD-TYPE-C-31-M-12_1_PWR",
+      "lcsc": null
+    },
+    {
+      "ref": "R_CC1",
+      "device": null,
+      "value": "5.1k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "R_CC2",
+      "device": null,
+      "value": "5.1k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C1",
+      "device": null,
+      "value": "10uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "U1",
+      "device": "NE555DR",
+      "value": "NE555",
+      "footprint": "FP_SOP-8_L8.1-W5.1-P1.27",
+      "lcsc": null
+    },
+    {
+      "ref": "R1",
+      "device": null,
+      "value": "10k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "R2",
+      "device": null,
+      "value": "47k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C2",
+      "device": null,
+      "value": "100nF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C3",
+      "device": null,
+      "value": "22uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C4",
+      "device": null,
+      "value": "10nF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "R3",
+      "device": null,
+      "value": "10k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C5",
+      "device": null,
+      "value": "47uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "Q1",
+      "device": "SS8050",
+      "value": "SS8050",
+      "footprint": "FP_SOT23-3_L3.8-W3.3-P1.90",
+      "lcsc": null
+    },
+    {
+      "ref": "R4",
+      "device": null,
+      "value": "330R",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "D1",
+      "device": null,
+      "value": "BLUE",
+      "footprint": "LED0603",
+      "lcsc": null
+    }
+  ],
+  "elapsed_ms": 132,
+  "generatedAt": "2026-12-16T07:58:31.544Z",
+  "issues": [],
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 31,
+          "pins": 56,
+          "nets": 11,
+          "unconnected": 0
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 41,
+          "nets": 11
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 41,
+        "nets": 11,
+        "parts": 15
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 41
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 41,
+          "nets": 11,
+          "parts": 15
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 41
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": []
+  },
+  "intent": {
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "polarity",
+        "parts": 1
+      }
+    ],
+    "stats": {
+      "rules": 8,
+      "ran": 1
+    }
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_eprj3\\sch\\Schematic1\\P1.esch2",
+        "findings": [
+          {
+            "code": "L009",
+            "level": "warn",
+            "msg": "label \"GND\" sits on R_CC2",
+            "ref": "R_CC2"
+          },
+          {
+            "code": "L009",
+            "level": "warn",
+            "msg": "label \"TRIG\" sits on C3",
+            "ref": "C3"
+          },
+          {
+            "code": "L008",
+            "level": "warn",
+            "msg": "R_CC1 origin 380,475 is off the 10 mil grid",
+            "ref": "R_CC1"
+          },
+          {
+            "code": "L008",
+            "level": "warn",
+            "msg": "R_CC2 origin 380,435 is off the 10 mil grid",
+            "ref": "R_CC2"
+          },
+          {
+            "code": "L008",
+            "level": "warn",
+            "msg": "R4 origin 1100,425 is off the 10 mil grid",
+            "ref": "R4"
+          },
+          {
+            "code": "L008",
+            "level": "warn",
+            "msg": "D1 origin 1200,425 is off the 10 mil grid",
+            "ref": "D1"
+          }
+        ],
+        "score": 92,
+        "counts": {
+          "parts": 15,
+          "wires": 51
+        }
+      }
+    ],
+    "findings": [
+      {
+        "code": "L009",
+        "level": "warn",
+        "msg": "label \"GND\" sits on R_CC2",
+        "ref": "R_CC2"
+      },
+      {
+        "code": "L009",
+        "level": "warn",
+        "msg": "label \"TRIG\" sits on C3",
+        "ref": "C3"
+      },
+      {
+        "code": "L008",
+        "level": "warn",
+        "msg": "R_CC1 origin 380,475 is off the 10 mil grid",
+        "ref": "R_CC1"
+      },
+      {
+        "code": "L008",
+        "level": "warn",
+        "msg": "R_CC2 origin 380,435 is off the 10 mil grid",
+        "ref": "R_CC2"
+      },
+      {
+        "code": "L008",
+        "level": "warn",
+        "msg": "R4 origin 1100,425 is off the 10 mil grid",
+        "ref": "R4"
+      },
+      {
+        "code": "L008",
+        "level": "warn",
+        "msg": "D1 origin 1200,425 is off the 10 mil grid",
+        "ref": "D1"
+      }
+    ],
+    "errors": 0,
+    "warnings": 6,
+    "score": 92
+  },
+  "drc": {
+    "mode": "placed-only",
+    "skipped": [
+      "D004",
+      "D006"
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100,
+    "counts": {
+      "pads": 41,
+      "tracks": 0,
+      "vias": 0,
+      "pours": 0
+    }
+  }
+}

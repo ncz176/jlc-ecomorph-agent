@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "value": {
+    "pcb": "PCB1",
+    "routed": true,
+    "saved": true,
+    "result": {
+      "success": true,
+      "totalNetsCount": 11,
+      "successNetsCount": 11,
+      "failedNets": [],
+      "duration": 14274
+    }
+  }
+}

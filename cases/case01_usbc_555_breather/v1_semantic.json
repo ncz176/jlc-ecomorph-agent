@@ -1,0 +1,76 @@
+{
+  "project_name": "USBC_555_Breather_Case01",
+  "components": {
+    "J1": {
+      "name": "USB_C_16P",
+      "part_number": "TYPE-C-31-M-12",
+      "category": "usb_c",
+      "locked": true,
+      "pins": {
+        "VBUS": "VBUS",
+        "GND": "GND",
+        "CC1": "CC1",
+        "CC2": "CC2"
+      }
+    },
+    "U_USB": {
+      "name": "USB_VBUS_RAIL",
+      "category": "power",
+      "voltage_domain": "5.0V",
+      "v_out": 5.0,
+      "pins": {
+        "VOUT": "VBUS",
+        "GND": "GND"
+      }
+    },
+    "C1": {
+      "name": "C_VBUS_BULK",
+      "category": "capacitor",
+      "value": "10uF",
+      "rated_voltage": 6.3,
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      }
+    },
+    "U1": {
+      "name": "NE555DR",
+      "part_number": "NE555DR",
+      "category": "timer",
+      "voltage_domain": "5.0V",
+      "locked": true,
+      "pins": {
+        "VCC": "VBUS",
+        "GND": "GND",
+        "OUT": "PWM_OUT"
+      }
+    }
+  },
+  "nets": {
+    "VBUS": {
+      "voltage": 5.0
+    },
+    "GND": {
+      "voltage": 0.0
+    },
+    "CC1": {},
+    "CC2": {},
+    "PWM_OUT": {
+      "voltage": 5.0
+    }
+  },
+  "constraints": {
+    "outline_locked": true,
+    "board_size_mm": [
+      40.64,
+      25.4
+    ],
+    "locked_components": [
+      "J1",
+      "U1"
+    ],
+    "locked_nets": [
+      "GND"
+    ]
+  }
+}

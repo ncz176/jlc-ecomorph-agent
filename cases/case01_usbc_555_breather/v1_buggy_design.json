@@ -1,0 +1,939 @@
+{
+  "name": "USBC_555_Breather_V1",
+  "board": {
+    "width": 1600,
+    "height": 1000,
+    "layers": 2
+  },
+  "powers": {
+    "VBUS": "up",
+    "GND": "down"
+  },
+  "blocks": [
+    {
+      "title": "USB-C POWER",
+      "parts": [
+        "J1",
+        "C1"
+      ]
+    },
+    {
+      "title": "NE555 OSCILLATOR",
+      "parts": [
+        "U1",
+        "R1",
+        "R2",
+        "C2",
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "title": "BREATHING LED",
+      "parts": [
+        "R3",
+        "C5",
+        "Q1",
+        "R4",
+        "D1"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "J1",
+      "name": "USB_C_16P",
+      "value": "TYPE-C-16P",
+      "symbol": {
+        "name": "USB_C_PWR",
+        "designator": "J",
+        "pitch": 40,
+        "pins": [
+          "B1A12:GND:P:L",
+          "A1B12:GND:P:L",
+          "B4A9:VBUS:P:L",
+          "A4B9:VBUS:P:L",
+          "B5:CC2:B:R",
+          "A5:CC1:B:R"
+        ]
+      },
+      "footprint": {
+        "name": "USB-C_SMD-TYPE-C-31-M-12_1_PWR",
+        "designator": "J",
+        "pads": [
+          [
+            "A4B9",
+            -94.5,
+            -97.4,
+            23.6,
+            51.2
+          ],
+          [
+            "A1B12",
+            -126,
+            -97.4,
+            23.6,
+            51.2
+          ],
+          [
+            "A5",
+            -49.2,
+            -97.4,
+            11.8,
+            51.2
+          ],
+          [
+            "B5",
+            68.9,
+            -97.4,
+            11.8,
+            51.2
+          ],
+          [
+            "B4A9",
+            94.5,
+            -97.4,
+            23.6,
+            51.2
+          ],
+          [
+            "B1A12",
+            126,
+            -97.4,
+            23.6,
+            51.2
+          ]
+        ],
+        "outline": [
+          -194,
+          -123,
+          194,
+          123
+        ]
+      },
+      "pins": {
+        "A4B9": "VBUS",
+        "B4A9": "VBUS",
+        "A1B12": "GND",
+        "B1A12": "GND",
+        "A5": "CC1",
+        "B5": "CC2"
+      }
+    },
+    {
+      "id": "C1",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF/6.3V",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "U1",
+      "name": "NE555DR",
+      "value": "NE555",
+      "pinoutSource": "TI NE555 SOIC-8 datasheet pinout",
+      "symbol": {
+        "name": "NE555_SYM",
+        "designator": "U",
+        "pitch": 40,
+        "pins": [
+          "2:TRIG:I:L",
+          "6:THRES:I:L",
+          "7:DISCH:I:L",
+          "4:RESET:I:L",
+          "8:VCC:P:L",
+          "1:GND:P:R",
+          "5:CONT:B:R",
+          "3:OUT:O:R"
+        ]
+      },
+      "footprint": {
+        "auto": "SOP8"
+      },
+      "pins": {
+        "1": "GND",
+        "2": "TRIG",
+        "3": "PWM_OUT",
+        "4": "VBUS",
+        "5": "CTRL",
+        "6": "TRIG",
+        "7": "DISCH",
+        "8": "VBUS"
+      }
+    },
+    {
+      "id": "R1",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "VBUS",
+        "2": "DISCH"
+      }
+    },
+    {
+      "id": "R2",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "47k",
+      "pins": {
+        "1": "DISCH",
+        "2": "TRIG"
+      }
+    },
+    {
+      "id": "C2",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF/16V",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C3",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "22uF/16V",
+      "pins": {
+        "1": "TRIG",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C4",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10nF/16V",
+      "pins": {
+        "1": "CTRL",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "R3",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "PWM_OUT",
+        "2": "BASE"
+      }
+    },
+    {
+      "id": "C5",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "47uF/16V",
+      "pins": {
+        "1": "BASE",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "Q1",
+      "name": "SS8050",
+      "value": "SS8050",
+      "pinoutSource": "CJ SS8050 SOT-23 datasheet pinout",
+      "symbol": {
+        "name": "NPN_SOT23",
+        "designator": "Q",
+        "pitch": 30,
+        "pins": [
+          "1:B:I:L",
+          "2:E:O:R",
+          "3:C:P:R"
+        ]
+      },
+      "footprint": {
+        "auto": "SOT23"
+      },
+      "pins": {
+        "1": "BASE",
+        "2": "LED_E",
+        "3": "VBUS"
+      }
+    },
+    {
+      "id": "R4",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "330R",
+      "pins": {
+        "1": "LED_E",
+        "2": "LED_A"
+      }
+    },
+    {
+      "id": "D1",
+      "symbol": "LED",
+      "footprint": "LED0603",
+      "value": "BLUE",
+      "polarity": {
+        "1": "+",
+        "2": "-"
+      },
+      "pins": {
+        "1": "LED_A",
+        "2": "GND"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J1": [
+        260,
+        460,
+        0
+      ],
+      "C1": [
+        120,
+        390,
+        270
+      ],
+      "U1": [
+        680,
+        440,
+        0
+      ],
+      "R1": [
+        540,
+        520,
+        270
+      ],
+      "R2": [
+        540,
+        440,
+        270
+      ],
+      "C2": [
+        470,
+        370,
+        270
+      ],
+      "C3": [
+        540,
+        340,
+        270
+      ],
+      "C4": [
+        780,
+        360,
+        270
+      ],
+      "R3": [
+        840,
+        440,
+        0
+      ],
+      "C5": [
+        900,
+        350,
+        270
+      ],
+      "Q1": [
+        1000,
+        440,
+        0
+      ],
+      "R4": [
+        1100,
+        425,
+        0
+      ],
+      "D1": [
+        1200,
+        425,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            210,
+            475
+          ],
+          [
+            160,
+            475
+          ],
+          [
+            160,
+            465
+          ],
+          [
+            160,
+            510
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            210,
+            465
+          ],
+          [
+            160,
+            465
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            120,
+            410
+          ],
+          [
+            120,
+            475
+          ],
+          [
+            160,
+            475
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            120,
+            370
+          ],
+          [
+            120,
+            350
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            210,
+            455
+          ],
+          [
+            190,
+            455
+          ],
+          [
+            190,
+            445
+          ],
+          [
+            190,
+            410
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            210,
+            445
+          ],
+          [
+            190,
+            445
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "CC1",
+        "points": [
+          [
+            310,
+            455
+          ],
+          [
+            360,
+            455
+          ]
+        ]
+      },
+      {
+        "net": "CC2",
+        "points": [
+          [
+            310,
+            445
+          ],
+          [
+            360,
+            445
+          ]
+        ]
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            625,
+            460
+          ],
+          [
+            600,
+            460
+          ],
+          [
+            600,
+            450
+          ],
+          [
+            600,
+            495
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            625,
+            450
+          ],
+          [
+            600,
+            450
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            470,
+            390
+          ],
+          [
+            470,
+            410
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            470,
+            350
+          ],
+          [
+            470,
+            330
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "DISCH",
+        "points": [
+          [
+            540,
+            500
+          ],
+          [
+            540,
+            480
+          ],
+          [
+            540,
+            460
+          ]
+        ]
+      },
+      {
+        "net": "DISCH",
+        "points": [
+          [
+            540,
+            480
+          ],
+          [
+            590,
+            480
+          ],
+          [
+            590,
+            440
+          ],
+          [
+            625,
+            440
+          ]
+        ]
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            540,
+            540
+          ],
+          [
+            540,
+            560
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "TRIG",
+        "points": [
+          [
+            540,
+            420
+          ],
+          [
+            540,
+            360
+          ]
+        ]
+      },
+      {
+        "net": "TRIG",
+        "points": [
+          [
+            540,
+            420
+          ],
+          [
+            605,
+            420
+          ],
+          [
+            625,
+            420
+          ]
+        ]
+      },
+      {
+        "net": "TRIG",
+        "points": [
+          [
+            605,
+            420
+          ],
+          [
+            605,
+            430
+          ],
+          [
+            625,
+            430
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            540,
+            320
+          ],
+          [
+            540,
+            300
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            735,
+            420
+          ],
+          [
+            755,
+            420
+          ],
+          [
+            755,
+            380
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "CTRL",
+        "points": [
+          [
+            735,
+            430
+          ],
+          [
+            780,
+            430
+          ],
+          [
+            780,
+            380
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            780,
+            340
+          ],
+          [
+            780,
+            320
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "PWM_OUT",
+        "points": [
+          [
+            735,
+            440
+          ],
+          [
+            820,
+            440
+          ]
+        ]
+      },
+      {
+        "net": "BASE",
+        "points": [
+          [
+            860,
+            440
+          ],
+          [
+            900,
+            440
+          ]
+        ]
+      },
+      {
+        "net": "BASE",
+        "points": [
+          [
+            900,
+            440
+          ],
+          [
+            980,
+            440
+          ]
+        ]
+      },
+      {
+        "net": "BASE",
+        "points": [
+          [
+            900,
+            370
+          ],
+          [
+            900,
+            440
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            900,
+            330
+          ],
+          [
+            900,
+            310
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "VBUS",
+        "points": [
+          [
+            1020,
+            455
+          ],
+          [
+            1020,
+            475
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "LED_E",
+        "points": [
+          [
+            1020,
+            425
+          ],
+          [
+            1080,
+            425
+          ]
+        ]
+      },
+      {
+        "net": "LED_A",
+        "points": [
+          [
+            1120,
+            425
+          ],
+          [
+            1180,
+            425
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1220,
+            425
+          ],
+          [
+            1220,
+            405
+          ]
+        ],
+        "label": false
+      }
+    ],
+    "flags": [
+      {
+        "net": "VBUS",
+        "at": [
+          160,
+          510
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          120,
+          350
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          190,
+          410
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "VBUS",
+        "at": [
+          600,
+          495
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "VBUS",
+        "at": [
+          470,
+          410
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          470,
+          330
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "VBUS",
+        "at": [
+          540,
+          560
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          540,
+          300
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          755,
+          380
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          780,
+          320
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          900,
+          310
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "VBUS",
+        "at": [
+          1020,
+          475
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1220,
+          405
+        ],
+        "kind": "down"
+      }
+    ]
+  }
+}
