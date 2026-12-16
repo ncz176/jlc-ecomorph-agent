@@ -1,0 +1,35 @@
+{
+  "vendor": "DeepSeek",
+  "model": "DeepSeek-V4-Pro",
+  "role": "Auditor, ECO Planner, Vendor Registry & .eprj3 Extractor Worker",
+  "deliverables": [
+    "src/ecomorph/auditor/{semantic_graph.py,safety_rules.py}",
+    "src/ecomorph/eco/planner.py",
+    "src/ecomorph/vendors/registry.py",
+    "src/ecomorph/bridge/eprj3_extractor.py"
+  ],
+  "unit_tests_verified": {
+    "auditor_eco_tests": 18,
+    "extractor_tests": 2,
+    "all_passed": true
+  },
+  "case_evaluations": [
+    {
+      "case_id": "case01",
+      "passed": true
+    },
+    {
+      "case_id": "case02",
+      "passed": true
+    },
+    {
+      "case_id": "case03",
+      "passed": true
+    },
+    {
+      "case_id": "case04",
+      "passed": true
+    }
+  ],
+  "summary": "Core rule/ECO/extractor engines implemented and verified across 4/4 cases after Lead Architect audit"
+}

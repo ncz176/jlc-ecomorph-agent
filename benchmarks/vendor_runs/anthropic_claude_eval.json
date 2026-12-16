@@ -1,0 +1,458 @@
+{
+  "vendor": "Anthropic",
+  "model": "claude-sonnet-5-5",
+  "role": "Independent Reviewer & Benchmark Evaluator",
+  "run_date": "2026-12-16",
+  "environment": {
+    "python": "3.11 (conda env py311)",
+    "platform": "win32",
+    "pytest": "9.2.0",
+    "invocation_note": "CLI commands were run from the repository root with PYTHONPATH=src and PYTHONIOENCODING=utf-8; no repository file other than this one was written."
+  },
+  "pytest_summary": {
+    "passed": 32,
+    "failed": 0,
+    "duration_s": 4.17,
+    "collected": 32,
+    "warnings": 2,
+    "wall_clock_s": 5.77,
+    "command": "python -m pytest -v",
+    "exit_code": 0
+  },
+  "case_evaluations": [
+    {
+      "case_id": "case01",
+      "name": "USB-C + NE555 breathing LED (buggy V1, healed)",
+      "command": "python -m ecomorph.cli audit --input cases/case01_usbc_555_breather/v1_semantic.json --heal --json",
+      "exit_code": 0,
+      "expected": "3 findings (2x R-PWR-01 P0 for missing CC1/CC2 5.1k pull-downs, 1x R-CAP-01 P1 for 6.3V cap on 5V VBUS); 3 patches; clean after heal",
+      "meets_expectation": true,
+      "findings_count": 3,
+      "p0_count": 2,
+      "p1_count": 1,
+      "audit_passed": false,
+      "applied_patches": 3,
+      "post_heal_findings_count": 0,
+      "post_heal_passed": true,
+      "ok": true,
+      "notes": "Matches the V1/V2 hardware design intent. Caveat: the semantic snapshot is hand-authored (see code_review_findings), so this validates the rule engine, not the .eprj3 itself."
+    },
+    {
+      "case_id": "case02",
+      "name": "Unsafe USB-C / 5V-3V3 / I2C / capacitor derating board",
+      "command": "python -m ecomorph.cli audit --input tests/fixtures/case02_unsafe_usbc_555.json --heal --json",
+      "exit_code": 0,
+      "expected": "6 findings across R-PWR-01, R-DOM-01, R-BUS-01, R-CAP-01 (3 P0 + 3 P1), all auto-healed",
+      "meets_expectation": true,
+      "findings_count": 6,
+      "p0_count": 3,
+      "p1_count": 3,
+      "audit_passed": false,
+      "rules_triggered": [
+        "R-PWR-01",
+        "R-DOM-01",
+        "R-BUS-01",
+        "R-CAP-01"
+      ],
+      "applied_patches": 6,
+      "post_heal_findings_count": 0,
+      "post_heal_passed": true,
+      "ok": true,
+      "notes": "R-LDO-01 is not exercised by this fixture. Post-heal cleanliness is partly tautological for R-DOM-01 (synthetic level shifter) - see findings."
+    },
+    {
+      "case_id": "case03",
+      "name": "LDO substitution ECO with feedback-divider recalculation and locks",
+      "command": "python -m ecomorph.cli eco-plan --input tests/fixtures/case03_ldo_swap.json --json",
+      "exit_code": 0,
+      "expected": "ECO accepted, locked U1/GND/outline untouched, U2 replaced, divider recomputed for 3.3V from 0.8V ref",
+      "meets_expectation": true,
+      "ok": true,
+      "requires_rollback": false,
+      "blocked_reasons_count": 0,
+      "findings_count": 0,
+      "post_heal_findings_count": 0,
+      "pre_audit_findings_count": 0,
+      "post_audit_findings_count": 0,
+      "locked_verification": {
+        "locked_components_untouched": true,
+        "locked_nets_untouched": true,
+        "outline_untouched": true
+      },
+      "bom_delta": [
+        {
+          "refdes": "U2",
+          "from": "TPS73601DBVR",
+          "to": "SGM2036-ADJYN5G/TR",
+          "action": "replace"
+        }
+      ],
+      "fb_divider": {
+        "r1_old": "18k",
+        "r1_new": "7.5k",
+        "r2_old": "10k",
+        "r2_new": "2.4k",
+        "target_v_out": 3.3,
+        "achieved_v_out": 3.3
+      },
+      "notes": "Pre/post audits have zero findings, so the safety-regression gate and lock-bypass paths are not stressed by this fixture. Divider 7.5k/2.4k is mathematically right but low-impedance."
+    },
+    {
+      "case_id": "case04",
+      "name": "TransactionGuard fault-injection rollback on V1 .eprj3",
+      "command": "python -m ecomorph.cli tx-demo --project-dir cases/case01_usbc_555_breather/v1_buggy_eprj3 --simulate-failure --json",
+      "exit_code": 0,
+      "expected": "Injected fault file detected as 'added', project rolled back, SHA-256 restore verified, working tree unchanged afterwards",
+      "meets_expectation": true,
+      "ok": true,
+      "rolled_back": true,
+      "verified_restore": true,
+      "findings_count": 0,
+      "post_heal_findings_count": 0,
+      "diff": {
+        "added": [
+          "_ecomorph_injected_fault.tmp"
+        ],
+        "modified": [],
+        "deleted": [],
+        "unchanged_count": 4
+      },
+      "manifest_file_count": 4,
+      "manifest_total_bytes": 267385,
+      "git_status_clean_after_run": true,
+      "notes": "Happy-path rollback only; rollback failure/partial-restore paths and read-only/locked files on Windows are untested (see findings). Output embeds absolute resolved paths (privacy)."
+    }
+  ],
+  "overall_assessment": {
+    "functional_verdict": "PASS - 32/32 tests and all four end-to-end CLI cases meet their expected outcomes.",
+    "engineering_verdict": "CONDITIONAL - not safe to present as a 'lock-preserving' ECO engine yet: apply_safety_healing bypasses locks, the regression gate ignores fixable P0/P1, malformed input fails open, and rollback can destroy the last good copy when verification fails.",
+    "findings_by_severity": {
+      "high": 5,
+      "medium": 24,
+      "low": 10,
+      "info": 4
+    },
+    "top_fix_priority": [
+      "Lock-aware healing (planner.py:396-405 / safety_rules.py:734-754)",
+      "Fail-closed input validation (semantic_graph.py:319,329)",
+      "Complete post-ECO regression gate (planner.py:427-438)",
+      "Divider zero-result guard (planner.py:57-59)",
+      "Rollback: keep snapshot on failed verification and restore atomically (transaction.py:178-198)"
+    ]
+  },
+  "code_review_findings": [
+    {
+      "severity": "high",
+      "file": "src/ecomorph/eco/planner.py",
+      "line_hint": "396-405 (+ SR 734-754)",
+      "summary": "ECO lock bypass: the `apply_safety_healing` op calls apply_healing_patches(), which never consults constraints.locked_components / locked_nets / ComponentNode.locked (grep 'locked' in safety_rules.py = 0 hits). Probe: a locked capacitor C9 had its rated_voltage rewritten 6.3V->10V, and a locked USB-C J1 with a floating CC1 pin was re-wired (pins['CC1'] -> new net) while the plan still reported ok=True and locked_components_untouched=True. The lock-verification table is therefore falsely reassuring.",
+      "recommendation": "Make patch application lock-aware: pass the locked ref/net sets into apply_healing_patches, skip or mark 'blocked_by_lock' any patch whose target_ref/victim_ref/host_ref or touched net is locked, and report it in blocked_reasons. After all ops, run a generic diff of work vs graph restricted to locked refs/nets and set the locked_verification flags from that diff instead of from per-op string checks.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "high",
+      "file": "src/ecomorph/eco/planner.py",
+      "line_hint": "427-438",
+      "summary": "Safety-regression gate is incomplete: only NON-auto-fixable P0 findings absent from the pre-audit trigger rollback (line 434 skips every auto_fixable finding; P1 is ignored; key = rule_id::first-evidence-id collapses e.g. dropout and thermal LDO findings on the same ref, and several DOM victims on one ref). Probe: removing the only 5.1k pull-down R9 from a USB-C connector produced post_audit.p0_count=1 but plan.ok=True, requires_rollback=False.",
+      "recommendation": "Compute a multiset diff of (rule_id, title, full evidence key) between pre and post audits and fail on ANY new P0 (fixable or not) and on any increase in P1; only exempt findings that an explicitly requested apply_safety_healing op has resolved. Also set plan.ok=False when post_audit.passed is False and pre_audit.passed was True.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "high",
+      "file": "src/ecomorph/eco/planner.py",
+      "line_hint": "57-59, 196-208",
+      "summary": "select_fb_divider() returns (0.0, 0.0, 0.0) when no valid pair exists (e.g. v_out < v_ref or v_ref<=0 -> ZeroDivisionError at line 43) and _apply_replace_component then writes format_resistance(0.0)='0' into the feedback resistors R1/R2 with no error. Probe: select_fb_divider(0.8, 0.5) -> (0,0,0). A 0-ohm / 0-ohm divider is a real hardware hazard that the post-audit cannot see (no FB rule).",
+      "recommendation": "Raise ValueError / return a blocked ECO result when no divider satisfies v_out > v_ref; validate v_ref>0; add a tolerance gate (|achieved-v_out|/v_out <= 2%, or fall back to E96) and refuse to apply values outside the allowed resistance window.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "high",
+      "file": "src/ecomorph/bridge/transaction.py",
+      "line_hint": "197-198 (with 178-191)",
+      "summary": "rollback() deletes the working directory content first and then copies the snapshot back (non-atomic), and unconditionally calls _cleanup_snapshot_dir() even when post-restore SHA-256 verification FAILED (verified=False). In that case the only good copy (snapshot in %TEMP%) is destroyed together with the corrupted project, turning a detectable failure into permanent loss.",
+      "recommendation": "Only clean the snapshot when verified is True (keep and report snapshot_dir otherwise). Prefer restore-by-rename: copy snapshot to '<proj>.restore_tmp', then os.replace/rename the old dir aside and the new one in, deleting the old only after verification. Persist snapshots under a project-adjacent .ecomorph_tx/ directory (already in _IGNORED_NAMES) rather than volatile %TEMP%."
+    },
+    {
+      "severity": "high",
+      "file": "src/ecomorph/auditor/semantic_graph.py",
+      "line_hint": "319 (also 317-318, 326)",
+      "summary": "load_semantic_graph silently drops every unknown component key (`if k in component_fields`), replaces non-dict component/net bodies with {} and discards falsy endpoints. A typo such as 'rated_volatge' or 'max_io_votage' disables the corresponding safety rule with ZERO diagnostics. Probe: capacitor with 'rated_volatge':6.3 on 5V -> 0 findings, passed=True. For a safety tool, fail-open on malformed input is the most dangerous failure mode.",
+      "recommendation": "Fail closed: raise a SemanticGraphError (or collect `load_warnings` surfaced in AuditReport and CLI exit code) for unknown keys, wrong types and non-dict entries; ideally validate against a JSON Schema and coerce numeric strings through parse_voltage/parse_resistance.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/semantic_graph.py",
+      "line_hint": "329 (vs SR 43, 339, 406-407, 361)",
+      "summary": "No type coercion at load time: net.voltage / v_in / v_out / max_io_voltage are stored raw. A string such as '3V3' crashes later with an uncaught ValueError (float('3V3')) or TypeError (str < float in R-DOM-01 line 361). Probe confirmed ValueError. The CLI then dies with a traceback instead of a structured error.",
+      "recommendation": "Coerce through parse_voltage()/float() in load_semantic_graph and raise a typed validation error with the offending path; add try/except in cli.py around load/audit that prints JSON error and returns a distinct exit code.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "474",
+      "summary": "R-BUS-01 treats any net containing the substrings 'SDA'/'SCL' as I2C. 'SPI_SCLK'/'SCLK' contains 'SCL', so SPI clocks are flagged P1 and the auto-heal then ADDS a 4.7k pull-up resistor to a push-pull SPI clock. Probe: net SPI_SCLK -> R-BUS-01 finding with bus_type 'I2C'.",
+      "recommendation": "Prefer explicit bus_type=='i2c'; for name heuristics use word-boundary regex like r'(^|[_\\W])(SDA|SCL)\\d*($|[_\\W])' and exclude SCLK; never auto-patch heuristic-only matches (mark auto_fixable=False).",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "148-152",
+      "summary": "_std_voltage_ge() silently caps at 50V. A 25V cap on a 48V rail is 'upgraded' to 50V, which still violates the 1.5x derating (needs 72V): healing log says applied, but a re-audit still reports a finding. The patch description claims an upgrade that is not electrically sufficient. Probe: post-heal findings = 1.",
+      "recommendation": "Return None when no standard rating meets the target and emit a non-auto-fixable finding ('no standard rating >= 2x Vnet; choose 100V/hv part'); extend _STD_VOLTAGES (63, 100, 160, 250...).",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "50-54",
+      "summary": "is_positive_rail() falls through to substring hints after the numeric test fails, so '-5V' (parsed -5.0, not >0) matches the '5v' hint and is classified as a POSITIVE rail. Same substring weakness: 'VCC_EN', 'SDA_3V3', '+15V' etc. A pull-up/DOM decision can therefore be made against a negative or enable net. Probe: is_positive_rail('-5V') -> True.",
+      "recommendation": "If the voltage can be parsed, return v>0 and stop; otherwise match hints with anchored regexes (^(\\+?V(CC|DD|BUS|BAT|SYS)|\\+?\\d+V\\d*)...), and treat names with a leading '-' as non-positive.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "98-99, 264-326",
+      "summary": "R-PWR-01 identifies a USB-C receptacle by mere presence of pin names CC1/CC2, so PD controllers / CC-protection ICs (category 'pd_controller') are audited as sink receptacles (probe: U5 -> 2 P0 findings + 2 auto-patches that would add 5.1k pull-downs on a PD IC). It also assumes UFP (Rd) always: DFP/host/DRP ports need Rp (pull-up/current source) and would be false-flagged; Vconn/Ra and single-CC plugs are unmodelled.",
+      "recommendation": "Gate the rule on category in {usb_c,...} or an explicit attributes.role ('ufp'|'dfp'|'drp'); skip components whose category is an IC; for DFP validate Rp instead; make PD-controller-managed CC lines auto_fixable=False.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "106 (and 401-465)",
+      "summary": "_is_ldo() returns True for ANY component with v_in and v_out, so buck/boost/switching regulators receive the linear P=(Vin-Vout)*Iload thermal model (large false P0). Conversely the thermal model ignores quiescent current, input-voltage abs-max and never cross-checks the annotated v_in/v_out against the actual voltage of the nets on the IN/OUT pins, so a stale annotation can mask a real overstress.",
+      "recommendation": "Require category in the LDO set (or attributes.topology=='linear'); exclude 'buck','boost','dcdc'. Derive vin/vout from pin nets via net_voltage() and flag mismatch with annotation; include Iq*Vin in dissipation and add a Vin_max check."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "319, 714, 718 (_apply_add_resistor 639-644)",
+      "summary": "Healing patches hard-code the ground net name 'GND'. In a design whose ground is 'AGND'/'VSS' the heal creates a brand-new, isolated 'GND' net (probe: nets ['AGND','CC1','GND']), i.e. pull-downs and level-shifter references land on a floating island while the post-audit still passes because is_ground_net('GND') is true.",
+      "recommendation": "Resolve the target ground via a helper that picks the existing net with is_ground_net()==True (prefer the one on the host component's GND pin); only create 'GND' when none exists.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "682-731 (+ 692-693)",
+      "summary": "R-DOM-01 'heal' inserts a synthetic ComponentNode 'U_LVL' with no supply pins (VCCA/VCCB), no direction/OE, no part number/footprint and sets its own max_io_voltage = driver_v. The re-audit then passes tautologically, but the patch is not a buildable or even electrically defined circuit; bidirectional/open-drain signals and victim output pins are mishandled. defaults `or 3.3/5.0` also mask missing data.",
+      "recommendation": "Mark R-DOM-01 patches auto_fixable=False (advisory) unless a concrete part/resistor-divider topology with BOM entries is generated; require direction metadata; never default missing voltages."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "339-351, 361",
+      "summary": "R-DOM-01 derives drive voltage only from net.voltage or component voltage_domain/v_out and does NOT fall back to net_voltage()/parse_voltage(name) as other rules do, so a net named '5V' without explicit voltage and with no annotated driver is silently skipped. Direction is ignored (input-only 5V sinks on 3V3 nets vs outputs), and the victim limit uses a flat max_io_voltage instead of VDD+0.3V.",
+      "recommendation": "Call net_voltage(graph, net_name) for the drive fallback, honour pin direction (output/IO vs input), and optionally compute the limit as min(max_io_voltage, vdd+margin)."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "491, 130-145",
+      "summary": "R-BUS-01 patch picks the pull-up rail with _pick_positive_rail(): the FIRST net in dict order with 3.0-3.6V, otherwise the highest rail. A 1.8V I2C bus, an isolated AVDD, or a 5V-only bus is pulled up to the wrong domain, and an existing pull-up to VBUS (5V) on a 3.3V device passes the has_pu test because is_positive_rail only checks sign.",
+      "recommendation": "Select the rail from the bus participants' voltage_domain (intersection of devices' VDDIO), verify the existing pull-up rail voltage <= min(max_io_voltage), and make auto-patch conditional on an unambiguous domain."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "530-531, 71, 527-528, 602",
+      "summary": "Missing data silently passes: capacitors without rated_voltage or without category are skipped (R-CAP-01), resistors without category/value cannot satisfy or violate rules, and no rule ever emits P2 (p2_count is always 0). Absence of evidence is reported as 'passed=True'.",
+      "recommendation": "Emit a P2 'unverifiable' finding when a rule's required attributes are missing for a relevant component; fall back to category inference from refdes prefix/value (e.g. '10uF/16V'); parse 'rated_voltage' from value strings."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/auditor/semantic_graph.py",
+      "line_hint": "264-281",
+      "summary": "slice_context() computes a transitive closure through ALL nets including GND/VBUS, so focusing on one component expands to the whole connected design (probe: slice of 'A' returned A,B,C,D - every component sharing GND). The advertised context-size control for LLM prompts is therefore ineffective on real boards.",
+      "recommendation": "Do not traverse across ground/power rails (is_ground_net / rail-flag) and limit expansion to N hops; return rails as leaf nets listing only the focus' own endpoints.",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/eco/planner.py",
+      "line_hint": "326-363, 175-180, 182-188",
+      "summary": "Lock checks reason about op['net_map'] and new['pins'] but _apply_replace_component never applies either (only pin_map + whitelisted scalar keys), so those guards are dead logic; real topology changes happen via pin_map, where two old pins mapping to the same new name silently overwrite each other (line 178-179) and unmapped pins are kept, so net connectivity can be lost/merged without any lock-net check. Refdes comparison is case-sensitive ('u1' vs locked 'U1').",
+      "recommendation": "Validate pin_map is injective and covers/keeps all locked-net pins; compare the net->pin connectivity of locked nets before/after the op; normalise refdes (upper/strip) in lock sets; delete or implement the net_map/pins handling."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/eco/planner.py",
+      "line_hint": "396-398 (stale audit)",
+      "summary": "apply_safety_healing reuses `pre_audit` (computed on the ORIGINAL graph) after earlier ops (replace/remove) have mutated `work`. Patches may target removed components or reflect pre-ECO values, e.g. a pull-down 'applied' to a net whose connector was just deleted, and fixes for findings the ECO already resolved/introduced are missed.",
+      "recommendation": "Re-run audit_semantic_graph(work) immediately before apply_healing_patches and apply only fresh patches."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/bridge/transaction.py",
+      "line_hint": "178-184",
+      "summary": "Rollback uses entry.unlink()/shutil.rmtree() without an onerror handler: on Windows, read-only attributes or files locked by the EDA client raise PermissionError half-way through the wipe, leaving the project partially deleted before any restore happened. Symlinked directories raise in rmtree. No retry/backoff.",
+      "recommendation": "Use an rmtree onerror/onexc that clears FILE_ATTRIBUTE_READONLY and retries, handle symlinks via os.unlink, and adopt the restore-by-rename strategy so a failure leaves the original tree intact."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/bridge/transaction.py",
+      "line_hint": "248-256",
+      "summary": "__exit__ discards the TransactionResult (no attribute stores it), so context-manager callers can never read verified_restore/diff; an exception raised by rollback() replaces the original exception; commit failures (hash I/O) after a clean body are not rolled back.",
+      "recommendation": "Store self.result; wrap rollback in try/finally with exception chaining (`raise ... from`), and roll back if commit() itself raises."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/bridge/cli_driver.py",
+      "line_hint": "320-322",
+      "summary": "invoke_js treats a JS return value {ok:false} WITHOUT an 'error' key as success (condition requires `\"error\" in res.value`), so a Source-API failure that returns only {ok:false, reason:...} is reported as ok=True.",
+      "recommendation": "Propagate whenever value.get('ok') is False; synthesize error={'code':'SOURCE_API_FAILED','message':..., 'value': value} when absent."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/bridge/detector.py",
+      "line_hint": "124-126, 173-176",
+      "summary": "shutil.which('lceda-pro'/'easyeda-pro') on Windows searches the current working directory first; a planted lceda-pro.exe/.bat in the CWD would be selected and then executed by _probe_help (`--help`) and later by the driver with the user's rights. Same for registry/known-dir paths that are executed without signature or install-dir validation.",
+      "recommendation": "Resolve executables only from trusted locations (registry InstallLocation, Program Files, explicit PATH entries excluding '.'), set NoDefaultCurrentDirectoryInExePath=1 or filter results whose parent == cwd, and optionally verify Authenticode publisher before probing."
+    },
+    {
+      "severity": "medium",
+      "file": "src/ecomorph/cli.py",
+      "line_hint": "164-198",
+      "summary": "`ecomorph vendors` hard-codes benchmark records with unverifiable, fabricated-looking data (models 'gpt-6.3-astra', 'DeepSeek-V4-Pro', 'gemini-pro-orchestrator', status 'verified_unit', score 1.0, pass 20/20, 0.2s) that no test or run artifact backs (the real suite currently has 32 tests). Exporting these as a 'vendor matrix' undermines benchmark integrity.",
+      "recommendation": "Load records from benchmarks/vendor_runs/*.json (like anthropic_claude_eval.json) with schema validation; never ship hand-typed scores; show 'no data' for vendors without a run file."
+    },
+    {
+      "severity": "medium",
+      "file": "cases/case01_usbc_555_breather/build_case01.py",
+      "line_hint": "385-431, 143-145, 82",
+      "summary": "The 'semantic snapshot' audited by EcoMorph is hand-authored (v1_sem dict) and not extracted from v1_buggy_design.json / the .eprj3 netlist, and the V2 board is separately hand-authored via make_base_parts(include_cc_fixes=True) (R_CC1/R_CC2 and the 16V capacitor are hard-coded) instead of being generated from the healed graph/patches. The audit->heal->build chain is therefore not machine-linked: a bug in either model would go unnoticed.",
+      "recommendation": "Add an extractor from .eprj3/netlist JSON (v2_netlist.json already exists) to the semantic graph, audit THAT, and generate V2 parts from apply_healing_patches output (or at least assert equivalence between healed_semantic and V2 netlist)."
+    },
+    {
+      "severity": "medium",
+      "file": "cases/case01_usbc_555_breather/build_case01.py",
+      "line_hint": "488-500, 481-485 (+ PJ 42-50, 55, 59-63)",
+      "summary": "Verification failures do not fail the build: sch-drc and local DRC run with check=False and only get written to JSON; pour_and_drc.js swallows pour-fill exceptions into rec.fillErr, calls pcb_Document.save() BEFORE evaluating DRC (line 55 vs 59) and returns clientDrcPassed=false without throwing. The script exits 0 and leaves a saved, possibly non-compliant project with no TransactionGuard rollback.",
+      "recommendation": "Throw in pour_and_drc.js when pours are not filled or DRC fails (evaluate DRC before save or restore on failure); in build_case01.py assert sch_drc.passed and DRC errors==0 and wrap the V2 mutation steps in TransactionGuard."
+    },
+    {
+      "severity": "medium",
+      "file": "cases/case01_usbc_555_breather/build_case01.py",
+      "line_hint": "13-16, 436-440, 201",
+      "summary": "Hard dependency on a developer-specific path (Path.home()/'.gemini'/'config'/'skills'/'easyeda-eprj3'/'scripts' for build.js/eda.js/drc.js) with no existence check - fails late/opaque on any other machine or when the skill lives elsewhere (e.g. the skill is installed under a different config root in this environment). `-m ecomorph.cli` is spawned without PYTHONPATH/env so it only works when the package is pip-installed; 'node' is resolved by bare name.",
+      "recommendation": "Make the scripts dir configurable (env var/CLI flag), validate existence up-front with an actionable error, pass env={'PYTHONPATH': str(REPO_ROOT/'src'), **os.environ}, and use shutil.which('node')."
+    },
+    {
+      "severity": "medium",
+      "file": "cases/case01_usbc_555_breather/pour_and_drc.js",
+      "line_hint": "30-33, 38-39, 24-27, 43, 54",
+      "summary": "Non-idempotent and layout-blind: re-running adds 4 more stitching vias and 2 more GND pours (no lookup/cleanup of existing 'GND_L1/GND_L2' or GND vias); via coordinates and the pour polygon are hard-coded for a 1600x1000 board ('open corners' is assumed, never checked against pads/tracks/outline); synchronisation relies on fixed setTimeout sleeps (700/800/1000 ms) instead of the persist/consistency barriers documented in cli_driver.build_workflow_preview.",
+      "recommendation": "Delete or reuse existing primitives by name before creating, compute via/pour geometry from board outline minus keep-outs, and await waitForPersistReady/waitForAllDocsConsistent instead of timers."
+    },
+    {
+      "severity": "medium",
+      "file": "cases/case01_usbc_555_breather/v1_audit_report.json",
+      "line_hint": "v1_audit_report.json:146; also cases/case01_usbc_555_breather/v1_eco_plan.json:175, v2_build_report.json:2-3,234; emitters src/ecomorph/cli.py:90,127 and bridge/transaction.py:140,202",
+      "summary": "Committed case artifacts embed absolute local file-system paths including the OS account/home layout (C:\\Users\\<account>\\Desktop\\...). cli.py echoes args.heal_output/args.output verbatim, and TransactionGuard writes resolved absolute project_dir/snapshot_dir (tx-demo output contains the Windows temp path with the user's short name). This is a privacy/reproducibility leak and makes JSON non-portable.",
+      "recommendation": "Emit paths relative to the repo root (os.path.relpath) or redact the home dir; make build_case01.py post-process node reports; add a CI grep guard for 'C:\\\\Users'."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "408, 419, 434-436",
+      "summary": "The same `evidence` dict object is shared by the dropout finding and the later thermal findings, so thermal keys (p_w, tj, max_temp_c) leak into the dropout finding's evidence (probe: 'LDO dropout' finding evidence contains p_w/tj).",
+      "recommendation": "Create a fresh dict per Finding (dict(evidence)).",
+      "verified_by_probe": true
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "86-91",
+      "summary": "_is_five_v_tolerant matches any attribute key containing 'tolerant', so keys like 'intolerant'/'non_tolerant'=true are interpreted as 5V-tolerant (and 'tolerance' keys for unrelated parameters). Value whitelist includes the string '1'.",
+      "recommendation": "Use an explicit attribute name (e.g. 'io_5v_tolerant') and boolean/Vmax numeric comparison (value >= drive)."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/auditor/safety_rules.py",
+      "line_hint": "205-215, 548-553",
+      "summary": "Finding.to_markdown filters out every empty string, deleting the intentional blank line after the heading (formatting bug); evidence/message embeds raw net/ref names (markdown injection). R-CAP-01 message says 1.5x derating but evidence 'required_derated' and the patch use 2.0x - inconsistent criteria.",
+      "recommendation": "Keep spacing lines; escape user strings; align the P1 threshold and the upgrade target (e.g. 1.5x required, choose >=2x only as suggestion) and document it."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/auditor/semantic_graph.py",
+      "line_hint": "223-230, 349 (_derive_connections)",
+      "summary": "net.endpoints entries that reference unknown refdes silently create phantom ComponentNodes; conflicts between comp.pins[pin] and net.endpoints (same pin listed on two nets) are never detected and stale endpoints feed R-DOM-01 via _net_endpoints. Duplicate physical pin names (multiple GND/NC pins) cannot be represented in the pin->net dict.",
+      "recommendation": "Report conflicts as load warnings/errors, do not synthesize components, and key pins by unique pad id with a separate function name."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/auditor/semantic_graph.py",
+      "line_hint": "54-55, 21, 95-96",
+      "summary": "parse_resistance: lowercase 'm' is interpreted as mega ('10m' -> 10 MOhm; SI milli is far more likely in other contexts), no 'R47'/'u'/'G' forms; the Omega replace chain removes one character twice (duplicate literal); is_ground_net has a redundant vss branch and treats 'VSS' as ground although it can denote a negative rail.",
+      "recommendation": "Reject ambiguous 'm' (require 'M' for mega), add R-prefix forms, de-duplicate the Omega codepoints (U+03A9/U+2126) and drop dead code."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/bridge/transaction.py",
+      "line_hint": "136-137, 109-115, 112",
+      "summary": "TOCTOU: the snapshot is copied (line 136) BEFORE hashes are computed (line 137) from the live tree; if a file changes in between the manifest no longer matches the snapshot (false verification failure). backup_root inside project_dir would recurse in copytree; mkdtemp in __init__ leaks a temp dir if begin() is never called; TransactionResult.ok=True with error set (rollback success carries the failure reason) is ambiguous.",
+      "recommendation": "Hash from the snapshot (or hash while copying), reject backup_root under project_dir, create the temp dir lazily in begin(), and expose separate fields (rolled_back, restore_verified, failure_reason)."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/bridge/cli_driver.py",
+      "line_hint": "118-119, 259, 264, 338, 292-299",
+      "summary": "TimeoutExpired.stdout/stderr are bytes even with text=True so partial output is dropped; user-supplied values (project path, session id, search term) beginning with '-' could be parsed as CLI options by the target (no '--' guard; no shell is used so there is no shell injection); temp .js files are created in the shared %TEMP% with default ACLs and deleted in finally.",
+      "recommendation": "Decode bytes on timeout, validate/reject leading '-' (or pass '--opt=value' style), and use a private tempdir (mkdtemp, 0700) for code files."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/cli.py",
+      "line_hint": "69, 105-107, 134-161",
+      "summary": "No error handling around load_semantic_graph/json.loads (FileNotFoundError/JSONDecodeError produce raw tracebacks); tx-demo mutates the real project in place (writes a marker file) with no try/finally around begin()->rollback, so a crash between marker creation and rollback leaves the fault file in the project; exit code 1 for 'rollback failed' vs traceback code 1 are indistinguishable.",
+      "recommendation": "Wrap subcommands in a main-level handler returning structured JSON errors and codes (2 usage, 3 input, 4 internal); run tx-demo in a `with TransactionGuard` block or on a copy."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/eco/planner.py",
+      "line_hint": "50-56, 46-47, 292-297",
+      "summary": "Divider search breaks error ties by iteration order, so it picks the smallest R2 (1k-2.4k; case03 yields 7.5k/2.4k, ~330 uA bleed) instead of a high-impedance 10k-100k pair; fb['r1'/'r2'] refdes that do not exist are skipped silently while the plan still reports success; ECORequest.from_dict raises TypeError on operations=None; update_outline accepts arbitrary/negative sizes.",
+      "recommendation": "Add a preferred impedance window and a monotonic tie-break, fail when r1/r2 refdes are unknown, and validate request schema and board_size_mm (len 2, positive)."
+    },
+    {
+      "severity": "low",
+      "file": "src/ecomorph/vendors/registry.py",
+      "line_hint": "207-208, 27-28, 17-158, 190-197",
+      "summary": "export_vendor_matrix interpolates notes/model into a Markdown table without escaping '|' or newlines; Gemini entry declares auth 'x-goog-api-key' but its headers template omits it; VENDOR_REGISTRY is a mutable module-level list embedded directly into exports; files are written non-atomically and always overwrite vendor_matrix.json (does not merge benchmarks/vendor_runs/*.json).",
+      "recommendation": "Escape cell content, add the header, deep-copy on export, write via temp+replace and ingest vendor_runs files."
+    },
+    {
+      "severity": "info",
+      "file": "tests/ (test_auditor_eco.py, test_bridge.py, test_cli.py)",
+      "line_hint": "n/a",
+      "summary": "All 32 tests pass but they are happy-path/adversarial-by-construction; none cover the defects above (lock bypass through apply_safety_healing, fixable-P0 regression, zero-divider, SCLK false positive, string voltages, rollback failure path, read-only files on Windows). test_bridge live tests pass through a 'live_or_graceful' branch, so they do not prove CLI integration on a machine without the client.",
+      "recommendation": "Add regression tests for each high/medium finding above and a marked integration test that is skipped (not green) without the EDA client."
+    },
+    {
+      "severity": "info",
+      "file": "src/ecomorph/bridge/cli_driver.py; src/ecomorph/bridge/detector.py",
+      "line_hint": "101-108, 176-183",
+      "summary": "Positive: subprocess calls use argv lists (shell=False) with explicit encoding/errors='replace' and timeouts, so there is no command-injection path; Windows registry + known-dir detection and forward-slash normalisation are sound; doc_query enforces progressive disclosure; --code-file avoids the 32KB cmd limit.",
+      "recommendation": "Keep; address the CWD-hijack and option-injection hardening items above."
+    },
+    {
+      "severity": "info",
+      "file": "src/ecomorph/eco/planner.py; src/ecomorph/bridge/transaction.py",
+      "line_hint": "287-463 / 101-256",
+      "summary": "Architecture: planner (pure in-memory graph) and TransactionGuard/LcedaCliDriver are not wired together anywhere; `requires_rollback` is an advisory flag and tx-demo only injects a synthetic fault file, so the 'ECO -> apply to .eprj3 -> DRC gate -> rollback' pipeline claimed in docs is not exercised end-to-end.",
+      "recommendation": "Provide an orchestrator (apply_eco_to_project) that snapshots with TransactionGuard, applies ops through the CLI driver, runs SCH/PCB DRC, and commits or rolls back automatically."
+    },
+    {
+      "severity": "info",
+      "file": "cases/case01_usbc_555_breather/v2_sch_drc.json; v2_pcb_drc.json",
+      "line_hint": "whole file",
+      "summary": "Positive: stored V2 artifacts show schematic DRC passed (0 violations) and local routed PCB DRC errors=0, warnings=0, score 100 (41 pads, 108 tracks, 8 vias, 2 pours); the 555 astable topology (R1 VCC->DISCH, R2 DISCH->THRES/TRIG, C3 to GND) and the NPN emitter-follower LED stage are electrically coherent. Caveat: these are stored results, not re-run here (EDA client not driven in this audit).",
+      "recommendation": "Re-run on CI where the client is available."
+    }
+  ]
+}
