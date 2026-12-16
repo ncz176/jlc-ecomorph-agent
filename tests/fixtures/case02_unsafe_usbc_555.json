@@ -1,0 +1,83 @@
+{
+  "project_name": "Case02_USBC_555_Breather_V1",
+  "components": {
+    "J1": {
+      "name": "TYPE-C-16P",
+      "part_number": "TYPE-C-31-M-12",
+      "footprint": "USB-C-SMD_TYPE-C-31-M-12",
+      "category": "usb_c",
+      "pins": {
+        "VBUS": "VBUS_5V",
+        "GND": "GND",
+        "CC1": "CC1",
+        "CC2": "CC2",
+        "DP1": "USB_DP",
+        "DN1": "USB_DN"
+      }
+    },
+    "U_PWR": {
+      "name": "5V_USB_SUPPLY",
+      "category": "power",
+      "voltage_domain": "5.0V",
+      "v_out": 5.0,
+      "pins": {
+        "VOUT": "VBUS_5V",
+        "GND": "GND"
+      }
+    },
+    "U1": {
+      "name": "NE555DR",
+      "part_number": "NE555DR",
+      "footprint": "SOIC-8",
+      "category": "timer",
+      "voltage_domain": "5.0V",
+      "pins": {
+        "VCC": "VBUS_5V",
+        "GND": "GND",
+        "OUT": "PWM_5V"
+      }
+    },
+    "U2": {
+      "name": "MCU_TELEMETRY_3V3",
+      "part_number": "STM32G030F6P6",
+      "footprint": "TSSOP-20",
+      "category": "mcu",
+      "voltage_domain": "3.3V",
+      "max_io_voltage": 3.3,
+      "pins": {
+        "VDD": "3V3",
+        "GND": "GND",
+        "PA0_STAT": "PWM_5V",
+        "PB6_SCL": "I2C_SCL",
+        "PB7_SDA": "I2C_SDA"
+      }
+    },
+    "C1": {
+      "name": "C_VBUS_BULK",
+      "category": "capacitor",
+      "value": "10uF",
+      "footprint": "0805",
+      "rated_voltage": 6.3,
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND"
+      }
+    }
+  },
+  "nets": {
+    "VBUS_5V": {"voltage": 5.0},
+    "3V3": {"voltage": 3.3},
+    "GND": {"voltage": 0.0},
+    "CC1": {},
+    "CC2": {},
+    "PWM_5V": {"voltage": 5.0},
+    "I2C_SCL": {"bus_type": "I2C"},
+    "I2C_SDA": {"bus_type": "I2C"}
+  },
+  "constraints": {
+    "outline_locked": true,
+    "board_size_mm": [52.0, 32.0],
+    "locked_components": ["J1", "U1"],
+    "locked_nets": ["GND"]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "graph": {
+    "project_name": "Case03_LDO_Substitution_Board",
+    "components": {
+      "U1": {
+        "name": "MCU",
+        "category": "mcu",
+        "part_number": "CH32V203C8T6",
+        "voltage_domain": "3.3V",
+        "max_io_voltage": 3.3,
+        "locked": true,
+        "pins": {"VDD": "3V3", "GND": "GND"}
+      },
+      "U2": {
+        "name": "LDO_IMPORTED",
+        "category": "ldo",
+        "part_number": "TPS73601DBVR",
+        "voltage_domain": "5.0V",
+        "v_in": 5.0,
+        "v_out": 3.3,
+        "dropout_v": 0.2,
+        "i_load_ma": 350.0,
+        "theta_ja": 45.0,
+        "max_temp_c": 125.0,
+        "ambient_temp_c": 25.0,
+        "pins": {"IN": "5V", "OUT": "3V3", "GND": "GND", "FB": "FB"}
+      },
+      "R1": {
+        "name": "R_FB_TOP",
+        "category": "resistor",
+        "value": "18k",
+        "pins": {"1": "3V3", "2": "FB"}
+      },
+      "R2": {
+        "name": "R_FB_BOT",
+        "category": "resistor",
+        "value": "10k",
+        "pins": {"1": "FB", "2": "GND"}
+      }
+    },
+    "nets": {
+      "5V": {"voltage": 5.0},
+      "3V3": {"voltage": 3.3},
+      "FB": {},
+      "GND": {"voltage": 0.0}
+    },
+    "constraints": {
+      "outline_locked": true,
+      "board_size_mm": [60.0, 40.0],
+      "locked_components": ["U1"],
+      "locked_nets": ["GND"]
+    }
+  },
+  "eco_request": {
+    "project_name": "Case03_LDO_Substitution_Board",
+    "operations": [
+      {
+        "op": "replace_component",
+        "target_ref": "U2",
+        "new": {
+          "part_number": "SGM2036-ADJYN5G/TR",
+          "name": "SGM2036-ADJ",
+          "category": "ldo",
+          "voltage_domain": "5.0V",
+          "v_in": 5.0,
+          "v_out": 3.3,
+          "dropout_v": 0.25,
+          "i_load_ma": 350.0,
+          "theta_ja": 48.0,
+          "max_temp_c": 125.0,
+          "ambient_temp_c": 25.0
+        },
+        "pin_map": {"IN": "1", "GND": "2", "FB": "4", "OUT": "5"},
+        "recalc_fb_divider": {"v_ref": 0.8, "v_out": 3.3, "r1": "R1", "r2": "R2"}
+      }
+    ]
+  }
+}
