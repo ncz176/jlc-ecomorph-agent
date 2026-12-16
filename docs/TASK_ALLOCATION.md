@@ -23,3 +23,13 @@
 2. 驱动真实 `lceda-pro` CLI 跑通官方热身题（Type-C 充电锂电 555 呼吸灯板）及 Cases 02–04 真实 `.eprj3` 工程闭环（含原理图写入、`waitForPersistReady` / `waitForAllDocsConsistent`、ERC/DRC、BOM/Gerber 与对比截图导出）。
 3. 使用完全相同的测试样例横向实测 Google Gemini、OpenAI Codex、Anthropic Claude、DeepSeek 等多家厂商模型，导出可复现运行日志。
 4. 录制真实运行演示视频，按赛事要求提交作品并附带 `#嘉立创EDA AI生态热身赛` 话题。
+
+---
+
+## 三、交付物强制审核机制（Review Gate）
+
+所有子智能体（包括 DeepSeek、Codex 及其他协同节点）提交的代码、电气规则、工程改版补丁与测试案例，均不得直接跳过审查合并，必须通过以下双层审核门禁：
+
+1. **静态与电气逻辑审计**：主控架构师或独立 GPT 审查节点逐行检查规则公式（USB-C CC 下拉、跨电压域直连、LDO 热耗散/压差、I2C 上拉、电容耐压降额）、锁定约束拦截逻辑与 `.eprj3` 原子回滚完整性。
+2. **对抗性测试验证**：除功能正向用例外，必须使用注入边界冲突、越权篡改和异常回滚的对抗测试运行全量 `pytest -v`，确认 100% 通过且无硬编码假结果、无隐私信息泄露后，方可签名提交 Git Commit。
+
