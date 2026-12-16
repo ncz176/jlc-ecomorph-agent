@@ -172,5 +172,5 @@
     "passed": true,
     "findings": []
   },
-  "eco_markdown_path": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\ECO.md"
+  "eco_markdown_path": "cases\\case01_usbc_555_breather\\ECO.md"
 }

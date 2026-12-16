@@ -1,0 +1,134 @@
+{
+  "project_name": "Case03_LDO_NonP2P_ECO",
+  "components": {
+    "J_VIN": {
+      "name": "VIN_5V_HDR",
+      "category": "connector",
+      "locked": true,
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    "J_VOUT": {
+      "name": "VOUT_3V3_HDR",
+      "category": "connector",
+      "locked": true,
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    "U_MCU": {
+      "name": "CH32V203_MCU",
+      "category": "mcu",
+      "part_number": "CH32V203",
+      "voltage_domain": "3.3V",
+      "max_io_voltage": 3.3,
+      "locked": true,
+      "pins": {
+        "VDD": "3V3",
+        "GND": "GND",
+        "STAT": "LED_SIG",
+        "GND2": "GND"
+      }
+    },
+    "D_PWR": {
+      "name": "D_PWR",
+      "category": "led",
+      "locked": true,
+      "pins": {
+        "1": "LED_A",
+        "2": "GND"
+      }
+    },
+    "U_LDO": {
+      "name": "TPS73601DBVR",
+      "part_number": "TPS73601DBVR",
+      "category": "ldo",
+      "voltage_domain": "5.0V",
+      "v_in": 5.0,
+      "v_out": 3.3,
+      "dropout_v": 0.2,
+      "i_load_ma": 250.0,
+      "theta_ja": 45.0,
+      "pins": {
+        "1": "3V3",
+        "2": "5V",
+        "3": "GND",
+        "4": "5V",
+        "5": "FB"
+      }
+    },
+    "R_FB1": {
+      "name": "R_FB1",
+      "category": "resistor",
+      "value": "18k",
+      "pins": {
+        "1": "3V3",
+        "2": "FB"
+      }
+    },
+    "R_FB2": {
+      "name": "R_FB2",
+      "category": "resistor",
+      "value": "10k",
+      "pins": {
+        "1": "FB",
+        "2": "GND"
+      }
+    },
+    "C_IN": {
+      "name": "C_IN",
+      "category": "capacitor",
+      "value": "10uF/16V",
+      "rated_voltage": 16.0,
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    "C_OUT": {
+      "name": "C_OUT",
+      "category": "capacitor",
+      "value": "10uF/16V",
+      "rated_voltage": 16.0,
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    }
+  },
+  "nets": {
+    "5V": {
+      "voltage": 5.0
+    },
+    "3V3": {
+      "voltage": 3.3
+    },
+    "FB": {},
+    "LED_SIG": {
+      "voltage": 3.3
+    },
+    "LED_A": {},
+    "GND": {
+      "voltage": 0.0
+    }
+  },
+  "constraints": {
+    "outline_locked": true,
+    "board_size_mm": [
+      40.64,
+      25.4
+    ],
+    "locked_components": [
+      "J_VIN",
+      "J_VOUT",
+      "U_MCU",
+      "D_PWR"
+    ],
+    "locked_nets": [
+      "GND"
+    ]
+  }
+}

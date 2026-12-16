@@ -1,0 +1,155 @@
+{
+  "version": "2.0.0",
+  "projectId": "69487e6bfe1e171dd792379b63bcc771856d17904ce1829105bed3898cef0d08",
+  "parts": [
+    {
+      "ref": "C_IN",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_OUT",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "D_PWR",
+      "name": "LED",
+      "device": "LED",
+      "footprint": "LED0603",
+      "pins": {
+        "1": "LED_A",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J_VIN",
+      "name": "VIN_5V_HDR",
+      "device": "VIN_5V_HDR",
+      "footprint": "HDR_2P_WIDE",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J_VOUT",
+      "name": "VOUT_3V3_HDR",
+      "device": "VOUT_3V3_HDR",
+      "footprint": "HDR_2P_WIDE_OUT",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_FB1",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "3V3",
+        "2": "FB"
+      }
+    },
+    {
+      "ref": "R_FB2",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "FB",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R_LED",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "LED_SIG",
+        "2": "LED_A"
+      }
+    },
+    {
+      "ref": "U_LDO",
+      "name": "SGM2036-ADJYN5G/TR",
+      "device": "SGM2036-ADJYN5G/TR",
+      "footprint": "SOT23_5_WIDE_V2",
+      "pins": {
+        "1": "5V",
+        "2": "GND",
+        "3": "5V",
+        "4": "FB",
+        "5": "3V3"
+      }
+    },
+    {
+      "ref": "U_MCU",
+      "name": "CH32V203_MCU",
+      "device": "CH32V203_MCU",
+      "footprint": "SOP4_MCU_WIDE",
+      "pins": {
+        "1": "3V3",
+        "2": "GND",
+        "3": "LED_SIG",
+        "4": "GND"
+      }
+    }
+  ],
+  "nets": {
+    "3V3": [
+      "C_OUT.1",
+      "J_VOUT.1",
+      "R_FB1.1",
+      "U_LDO.5",
+      "U_MCU.1"
+    ],
+    "5V": [
+      "C_IN.1",
+      "J_VIN.1",
+      "U_LDO.1",
+      "U_LDO.3"
+    ],
+    "FB": [
+      "R_FB1.2",
+      "R_FB2.1",
+      "U_LDO.4"
+    ],
+    "GND": [
+      "C_IN.2",
+      "C_OUT.2",
+      "D_PWR.2",
+      "J_VIN.2",
+      "J_VOUT.2",
+      "R_FB2.2",
+      "U_LDO.2",
+      "U_MCU.2",
+      "U_MCU.4"
+    ],
+    "LED_A": [
+      "D_PWR.1",
+      "R_LED.2"
+    ],
+    "LED_SIG": [
+      "R_LED.1",
+      "U_MCU.3"
+    ]
+  },
+  "stats": {
+    "parts": 10,
+    "pins": 25,
+    "nets": 6
+  }
+}

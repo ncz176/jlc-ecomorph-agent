@@ -1,0 +1,913 @@
+{
+  "name": "LDO_NonP2P_ECO_V1",
+  "board": {
+    "width": 1600,
+    "height": 1000,
+    "layers": 2
+  },
+  "powers": {
+    "5V": "up",
+    "3V3": "up",
+    "GND": "down"
+  },
+  "blocks": [
+    {
+      "title": "5V INPUT (LOCKED)",
+      "parts": [
+        "J_VIN",
+        "C_IN"
+      ]
+    },
+    {
+      "title": "NON-P2P LDO ECO STAGE",
+      "parts": [
+        "U_LDO",
+        "R_FB1",
+        "R_FB2",
+        "C_OUT"
+      ]
+    },
+    {
+      "title": "3.3V LOCKED MCU LOAD",
+      "parts": [
+        "U_MCU",
+        "R_LED",
+        "D_PWR",
+        "J_VOUT"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "J_VIN",
+      "name": "VIN_5V_HDR",
+      "value": "HDR-2P",
+      "symbol": {
+        "name": "HDR_2P",
+        "designator": "J",
+        "pitch": 40,
+        "pins": [
+          "2:GND:P:R",
+          "1:5V:P:R"
+        ]
+      },
+      "footprint": {
+        "name": "HDR_2P_WIDE",
+        "designator": "J",
+        "pads": [
+          [
+            "1",
+            0,
+            75,
+            48,
+            48
+          ],
+          [
+            "2",
+            0,
+            -75,
+            48,
+            48
+          ]
+        ],
+        "outline": [
+          -65,
+          -135,
+          65,
+          135
+        ]
+      },
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_IN",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF/16V",
+      "pins": {
+        "1": "5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "U_LDO",
+      "name": "TPS73601DBVR",
+      "value": "TPS73601",
+      "symbol": {
+        "name": "LDO_5P_ORIG",
+        "designator": "U",
+        "pitch": 40,
+        "pins": [
+          "3:GND:P:L",
+          "4:EN:I:L",
+          "2:IN:P:L",
+          "5:FB:I:R",
+          "1:OUT:P:R"
+        ]
+      },
+      "footprint": {
+        "name": "SOT23_5_WIDE_V1",
+        "designator": "U",
+        "pads": [
+          [
+            "2",
+            -90,
+            65,
+            28,
+            36
+          ],
+          [
+            "4",
+            -90,
+            0,
+            28,
+            36
+          ],
+          [
+            "3",
+            -90,
+            -65,
+            28,
+            36
+          ],
+          [
+            "5",
+            90,
+            -65,
+            28,
+            36
+          ],
+          [
+            "1",
+            90,
+            65,
+            28,
+            36
+          ]
+        ],
+        "outline": [
+          -130,
+          -110,
+          130,
+          110
+        ]
+      },
+      "pins": {
+        "1": "3V3",
+        "2": "5V",
+        "3": "GND",
+        "4": "5V",
+        "5": "FB"
+      }
+    },
+    {
+      "id": "R_FB1",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "18k",
+      "pins": {
+        "1": "3V3",
+        "2": "FB"
+      }
+    },
+    {
+      "id": "R_FB2",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "10k",
+      "pins": {
+        "1": "FB",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_OUT",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF/16V",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "U_MCU",
+      "name": "CH32V203_MCU",
+      "value": "CH32V203",
+      "symbol": {
+        "name": "MCU_4P",
+        "designator": "U",
+        "pitch": 40,
+        "pins": [
+          "2:GND:P:L",
+          "1:VDD:P:L",
+          "4:GND2:P:R",
+          "3:STAT:O:R"
+        ]
+      },
+      "footprint": {
+        "name": "SOP4_MCU_WIDE",
+        "designator": "U",
+        "pads": [
+          [
+            "1",
+            -90,
+            55,
+            30,
+            38
+          ],
+          [
+            "2",
+            -90,
+            -55,
+            30,
+            38
+          ],
+          [
+            "4",
+            90,
+            -55,
+            30,
+            38
+          ],
+          [
+            "3",
+            90,
+            55,
+            30,
+            38
+          ]
+        ],
+        "outline": [
+          -130,
+          -105,
+          130,
+          105
+        ]
+      },
+      "pins": {
+        "1": "3V3",
+        "2": "GND",
+        "3": "LED_SIG",
+        "4": "GND"
+      }
+    },
+    {
+      "id": "R_LED",
+      "symbol": "RES",
+      "footprint": "R0603",
+      "value": "1k",
+      "pins": {
+        "1": "LED_SIG",
+        "2": "LED_A"
+      }
+    },
+    {
+      "id": "D_PWR",
+      "symbol": "LED",
+      "footprint": "LED0603",
+      "value": "GREEN",
+      "polarity": {
+        "1": "+",
+        "2": "-"
+      },
+      "pins": {
+        "1": "LED_A",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "J_VOUT",
+      "name": "VOUT_3V3_HDR",
+      "value": "HDR-2P",
+      "symbol": {
+        "name": "HDR_2P_L",
+        "designator": "J",
+        "pitch": 40,
+        "pins": [
+          "2:GND:P:L",
+          "1:3V3:P:L"
+        ]
+      },
+      "footprint": {
+        "name": "HDR_2P_WIDE_OUT",
+        "designator": "J",
+        "pads": [
+          [
+            "1",
+            0,
+            75,
+            48,
+            48
+          ],
+          [
+            "2",
+            0,
+            -75,
+            48,
+            48
+          ]
+        ],
+        "outline": [
+          -65,
+          -135,
+          65,
+          135
+        ]
+      },
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J_VIN": [
+        180,
+        440,
+        0
+      ],
+      "C_IN": [
+        330,
+        400,
+        270
+      ],
+      "U_LDO": [
+        520,
+        450,
+        0
+      ],
+      "R_FB1": [
+        680,
+        460,
+        270
+      ],
+      "R_FB2": [
+        680,
+        350,
+        270
+      ],
+      "C_OUT": [
+        790,
+        400,
+        270
+      ],
+      "U_MCU": [
+        980,
+        440,
+        0
+      ],
+      "R_LED": [
+        1120,
+        460,
+        0
+      ],
+      "D_PWR": [
+        1230,
+        460,
+        0
+      ],
+      "J_VOUT": [
+        1260,
+        340,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "5V",
+        "points": [
+          [
+            200,
+            460
+          ],
+          [
+            200,
+            480
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            200,
+            420
+          ],
+          [
+            200,
+            400
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            330,
+            420
+          ],
+          [
+            330,
+            440
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            330,
+            380
+          ],
+          [
+            330,
+            360
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            475,
+            460
+          ],
+          [
+            435,
+            460
+          ],
+          [
+            435,
+            450
+          ],
+          [
+            435,
+            495
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "5V",
+        "points": [
+          [
+            475,
+            450
+          ],
+          [
+            435,
+            450
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            475,
+            440
+          ],
+          [
+            450,
+            440
+          ],
+          [
+            450,
+            410
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            565,
+            450
+          ],
+          [
+            565,
+            470
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            680,
+            480
+          ],
+          [
+            680,
+            500
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "FB",
+        "points": [
+          [
+            680,
+            440
+          ],
+          [
+            680,
+            405
+          ],
+          [
+            680,
+            370
+          ]
+        ]
+      },
+      {
+        "net": "FB",
+        "points": [
+          [
+            565,
+            440
+          ],
+          [
+            600,
+            440
+          ],
+          [
+            600,
+            405
+          ],
+          [
+            680,
+            405
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            680,
+            330
+          ],
+          [
+            680,
+            310
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            790,
+            420
+          ],
+          [
+            790,
+            440
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            790,
+            380
+          ],
+          [
+            790,
+            360
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            960,
+            460
+          ],
+          [
+            960,
+            480
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            960,
+            420
+          ],
+          [
+            935,
+            420
+          ],
+          [
+            935,
+            390
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1000,
+            420
+          ],
+          [
+            1000,
+            400
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "LED_SIG",
+        "points": [
+          [
+            1000,
+            460
+          ],
+          [
+            1100,
+            460
+          ]
+        ]
+      },
+      {
+        "net": "LED_A",
+        "points": [
+          [
+            1140,
+            460
+          ],
+          [
+            1210,
+            460
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1250,
+            460
+          ],
+          [
+            1250,
+            440
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            1240,
+            360
+          ],
+          [
+            1240,
+            380
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1240,
+            320
+          ],
+          [
+            1240,
+            300
+          ]
+        ],
+        "label": false
+      }
+    ],
+    "flags": [
+      {
+        "net": "5V",
+        "at": [
+          200,
+          480
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          200,
+          400
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "5V",
+        "at": [
+          330,
+          440
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          330,
+          360
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "5V",
+        "at": [
+          435,
+          495
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          450,
+          410
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          565,
+          470
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          680,
+          500
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          680,
+          310
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          790,
+          440
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          790,
+          360
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          960,
+          480
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          935,
+          390
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1000,
+          400
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1250,
+          440
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          1240,
+          380
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1240,
+          300
+        ],
+        "kind": "down"
+      }
+    ]
+  },
+  "pcb": {
+    "mode": "placed-only",
+    "place": {
+      "J_VIN": [
+        180,
+        500,
+        0
+      ],
+      "C_IN": [
+        400,
+        500,
+        90
+      ],
+      "U_LDO": [
+        630,
+        500,
+        0
+      ],
+      "R_FB1": [
+        810,
+        620,
+        90
+      ],
+      "R_FB2": [
+        810,
+        360,
+        90
+      ],
+      "C_OUT": [
+        950,
+        500,
+        90
+      ],
+      "U_MCU": [
+        1150,
+        500,
+        0
+      ],
+      "R_LED": [
+        1220,
+        270,
+        90
+      ],
+      "D_PWR": [
+        1320,
+        270,
+        90
+      ],
+      "J_VOUT": [
+        1440,
+        500,
+        0
+      ]
+    },
+    "rules": {
+      "clearance": 4.0,
+      "trackWidth": 6,
+      "edgeClearance": 10
+    }
+  }
+}

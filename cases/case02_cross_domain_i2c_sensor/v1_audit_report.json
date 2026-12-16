@@ -1,0 +1,144 @@
+{
+  "audit": {
+    "project_name": "Case02_CrossDomain_I2C_Sensor",
+    "total_findings": 3,
+    "p0_count": 1,
+    "p1_count": 2,
+    "p2_count": 0,
+    "passed": false,
+    "findings": [
+      {
+        "rule_id": "R-DOM-01",
+        "severity": "P0",
+        "title": "跨供电域直连导致 IO 过压风险",
+        "evidence": {
+          "net": "PWM_5V",
+          "victim_ref": "U1",
+          "victim_pin": "ALERT",
+          "drive_voltage": 5.0,
+          "max_io_voltage": 3.3
+        },
+        "message": "网络 PWM_5V 上 5.0V 驱动直连 U1.ALERT，而该引脚 max_io_voltage=3.3V 且非 5V-tolerant。",
+        "auto_fixable": true,
+        "patch": {
+          "patch_id": "P001",
+          "rule_id": "R-DOM-01",
+          "action": "insert_level_shifter",
+          "target_ref": "U1",
+          "description": "在 PWM_5V 与 U1.ALERT 之间插入电平转换/分压模块",
+          "details": {
+            "net": "PWM_5V",
+            "victim_ref": "U1",
+            "victim_pin": "ALERT",
+            "driver_voltage": 5.0,
+            "victim_level": 3.3
+          }
+        }
+      },
+      {
+        "rule_id": "R-BUS-01",
+        "severity": "P1",
+        "title": "I2C 网络缺少上拉电阻",
+        "evidence": {
+          "net": "I2C_SCL",
+          "bus_type": "I2C"
+        },
+        "message": "I2C 网络 I2C_SCL 未检测到 1k~10k 上拉电阻连向正电源轨，可能导致总线无法释放高电平。",
+        "auto_fixable": true,
+        "patch": {
+          "patch_id": "P002",
+          "rule_id": "R-BUS-01",
+          "action": "add_pull_up_resistor",
+          "target_ref": "R_SCL_PU",
+          "description": "为 I2C_SCL 添加 4.7kΩ 上拉电阻到 3V3",
+          "details": {
+            "refdes": "R_SCL_PU",
+            "value": "4.7k",
+            "footprint": "0402",
+            "net": "I2C_SCL",
+            "rail": "3V3"
+          }
+        }
+      },
+      {
+        "rule_id": "R-BUS-01",
+        "severity": "P1",
+        "title": "I2C 网络缺少上拉电阻",
+        "evidence": {
+          "net": "I2C_SDA",
+          "bus_type": "I2C"
+        },
+        "message": "I2C 网络 I2C_SDA 未检测到 1k~10k 上拉电阻连向正电源轨，可能导致总线无法释放高电平。",
+        "auto_fixable": true,
+        "patch": {
+          "patch_id": "P003",
+          "rule_id": "R-BUS-01",
+          "action": "add_pull_up_resistor",
+          "target_ref": "R_SDA_PU",
+          "description": "为 I2C_SDA 添加 4.7kΩ 上拉电阻到 3V3",
+          "details": {
+            "refdes": "R_SDA_PU",
+            "value": "4.7k",
+            "footprint": "0402",
+            "net": "I2C_SDA",
+            "rail": "3V3"
+          }
+        }
+      }
+    ]
+  },
+  "applied_patches": [
+    {
+      "patch_id": "P001",
+      "action": "insert_level_shifter",
+      "target_ref": "U_LVL",
+      "applied": true,
+      "description": "在 PWM_5V 与 U1.ALERT 之间插入电平转换/分压模块",
+      "details": {
+        "new_net": "PWM_5V_LV",
+        "victim_ref": "U1",
+        "victim_pin": "ALERT",
+        "level_shifter": "U_LVL"
+      }
+    },
+    {
+      "patch_id": "P002",
+      "action": "add_pull_up_resistor",
+      "target_ref": "R_SCL_PU",
+      "applied": true,
+      "description": "为 I2C_SCL 添加 4.7kΩ 上拉电阻到 3V3",
+      "details": {
+        "value": "4.7k",
+        "footprint": "0402",
+        "pins": {
+          "1": "I2C_SCL",
+          "2": "3V3"
+        }
+      }
+    },
+    {
+      "patch_id": "P003",
+      "action": "add_pull_up_resistor",
+      "target_ref": "R_SDA_PU",
+      "applied": true,
+      "description": "为 I2C_SDA 添加 4.7kΩ 上拉电阻到 3V3",
+      "details": {
+        "value": "4.7k",
+        "footprint": "0402",
+        "pins": {
+          "1": "I2C_SDA",
+          "2": "3V3"
+        }
+      }
+    }
+  ],
+  "post_audit": {
+    "project_name": "Case02_CrossDomain_I2C_Sensor",
+    "total_findings": 0,
+    "p0_count": 0,
+    "p1_count": 0,
+    "p2_count": 0,
+    "passed": true,
+    "findings": []
+  }
+}

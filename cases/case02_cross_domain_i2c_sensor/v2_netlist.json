@@ -1,0 +1,159 @@
+{
+  "version": "2.0.0",
+  "projectId": "de0df072ecd8bca676a98750838004a18116666307ce3a6cd3b842a1361b84fd",
+  "parts": [
+    {
+      "ref": "C_DEC",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_IN",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C_OUT",
+      "name": "CAP",
+      "device": "CAP",
+      "footprint": "C0603",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "name": "HOST_HDR_5P",
+      "device": "HOST_HDR_5P",
+      "footprint": "HDR_5P_WIDE",
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND",
+        "3": "PWM_5V",
+        "4": "I2C_SCL",
+        "5": "I2C_SDA"
+      }
+    },
+    {
+      "ref": "R_SCL_PU",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "3V3",
+        "2": "I2C_SCL"
+      }
+    },
+    {
+      "ref": "R_SDA_PU",
+      "name": "RES",
+      "device": "RES",
+      "footprint": "R0603",
+      "pins": {
+        "1": "3V3",
+        "2": "I2C_SDA"
+      }
+    },
+    {
+      "ref": "U1",
+      "name": "SHT30_3V3_SENS",
+      "device": "SHT30_3V3_SENS",
+      "footprint": "SOP6_WIDE_SENS",
+      "pins": {
+        "1": "3V3",
+        "2": "GND",
+        "3": "PWM_5V_LV",
+        "4": "I2C_SDA",
+        "5": "I2C_SCL",
+        "6": "GND"
+      }
+    },
+    {
+      "ref": "U_LDO",
+      "name": "ME6211_3V3",
+      "device": "ME6211_3V3",
+      "footprint": "SOT23-3_L3.8-W3.3-P1.90",
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "VBUS_5V"
+      }
+    },
+    {
+      "ref": "U_LVL",
+      "name": "SN74LVC1T45",
+      "device": "SN74LVC1T45",
+      "footprint": "SOP6_WIDE_SHFT",
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND",
+        "3": "PWM_5V",
+        "4": "3V3",
+        "5": "PWM_5V_LV",
+        "6": "GND"
+      }
+    }
+  ],
+  "nets": {
+    "3V3": [
+      "C_DEC.1",
+      "C_OUT.1",
+      "R_SCL_PU.1",
+      "R_SDA_PU.1",
+      "U1.1",
+      "U_LDO.2",
+      "U_LVL.4"
+    ],
+    "GND": [
+      "C_DEC.2",
+      "C_IN.2",
+      "C_OUT.2",
+      "J1.2",
+      "U1.2",
+      "U1.6",
+      "U_LDO.1",
+      "U_LVL.2",
+      "U_LVL.6"
+    ],
+    "I2C_SCL": [
+      "J1.4",
+      "R_SCL_PU.2",
+      "U1.5"
+    ],
+    "I2C_SDA": [
+      "J1.5",
+      "R_SDA_PU.2",
+      "U1.4"
+    ],
+    "PWM_5V": [
+      "J1.3",
+      "U_LVL.3"
+    ],
+    "PWM_5V_LV": [
+      "U1.3",
+      "U_LVL.5"
+    ],
+    "VBUS_5V": [
+      "C_IN.1",
+      "J1.1",
+      "U_LDO.3",
+      "U_LVL.1"
+    ]
+  },
+  "stats": {
+    "parts": 9,
+    "pins": 30,
+    "nets": 7
+  }
+}

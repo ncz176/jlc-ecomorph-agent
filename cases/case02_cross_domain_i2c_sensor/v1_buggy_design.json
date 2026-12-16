@@ -1,0 +1,666 @@
+{
+  "name": "CrossDomain_I2C_Sensor_V1",
+  "board": {
+    "width": 1500,
+    "height": 1000,
+    "layers": 2
+  },
+  "powers": {
+    "VBUS_5V": "up",
+    "3V3": "up",
+    "GND": "down"
+  },
+  "blocks": [
+    {
+      "title": "5V HOST INTERFACE",
+      "parts": [
+        "J1"
+      ]
+    },
+    {
+      "title": "3.3V LDO & LEVEL SHIFTER",
+      "parts": [
+        "U_LDO",
+        "C_IN",
+        "C_OUT"
+      ]
+    },
+    {
+      "title": "3.3V I2C SENSOR NODE",
+      "parts": [
+        "U1",
+        "C_DEC"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "J1",
+      "name": "HOST_HDR_5P",
+      "value": "HDR-5P",
+      "symbol": {
+        "name": "HOST_HDR_5P",
+        "designator": "J",
+        "pitch": 40,
+        "pins": [
+          "2:GND:P:R",
+          "5:SDA:B:R",
+          "4:SCL:B:R",
+          "3:PWM_5V:O:R",
+          "1:V5:P:R"
+        ]
+      },
+      "footprint": {
+        "name": "HDR_5P_WIDE",
+        "designator": "J",
+        "pads": [
+          [
+            "1",
+            0,
+            200,
+            48,
+            48
+          ],
+          [
+            "3",
+            0,
+            100,
+            48,
+            48
+          ],
+          [
+            "4",
+            0,
+            0,
+            48,
+            48
+          ],
+          [
+            "5",
+            0,
+            -100,
+            48,
+            48
+          ],
+          [
+            "2",
+            0,
+            -200,
+            48,
+            48
+          ]
+        ],
+        "outline": [
+          -70,
+          -260,
+          70,
+          260
+        ]
+      },
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND",
+        "3": "PWM_5V",
+        "4": "I2C_SCL",
+        "5": "I2C_SDA"
+      }
+    },
+    {
+      "id": "U_LDO",
+      "name": "ME6211_3V3",
+      "value": "ME6211C33",
+      "symbol": {
+        "name": "LDO_3P_REG",
+        "designator": "U",
+        "pitch": 40,
+        "pins": [
+          "1:GND:P:L",
+          "3:IN:P:L",
+          "2:OUT:P:R"
+        ]
+      },
+      "footprint": {
+        "auto": "SOT23"
+      },
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "VBUS_5V"
+      }
+    },
+    {
+      "id": "C_IN",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF/16V",
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "C_OUT",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "10uF/16V",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "id": "U1",
+      "name": "SHT30_3V3_SENS",
+      "value": "SHT30-DIS",
+      "symbol": {
+        "name": "I2C_SENS_6P",
+        "designator": "U",
+        "pitch": 40,
+        "pins": [
+          "2:GND:P:L",
+          "3:ALERT:I:L",
+          "1:VDD:P:L",
+          "6:ADDR:I:R",
+          "4:SDA:B:R",
+          "5:SCL:B:R"
+        ]
+      },
+      "footprint": {
+        "name": "SOP6_WIDE_SENS",
+        "designator": "U",
+        "pads": [
+          [
+            "1",
+            -95,
+            75,
+            30,
+            40
+          ],
+          [
+            "2",
+            -95,
+            0,
+            30,
+            40
+          ],
+          [
+            "3",
+            -95,
+            -75,
+            30,
+            40
+          ],
+          [
+            "6",
+            95,
+            -75,
+            30,
+            40
+          ],
+          [
+            "4",
+            95,
+            0,
+            30,
+            40
+          ],
+          [
+            "5",
+            95,
+            75,
+            30,
+            40
+          ]
+        ],
+        "outline": [
+          -135,
+          -125,
+          135,
+          125
+        ]
+      },
+      "pins": {
+        "1": "3V3",
+        "2": "GND",
+        "3": "PWM_5V",
+        "4": "I2C_SDA",
+        "5": "I2C_SCL",
+        "6": "GND"
+      }
+    },
+    {
+      "id": "C_DEC",
+      "symbol": "CAP",
+      "footprint": "C0603",
+      "value": "100nF/16V",
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J1": [
+        180,
+        460,
+        0
+      ],
+      "C_IN": [
+        330,
+        620,
+        270
+      ],
+      "U_LDO": [
+        450,
+        640,
+        0
+      ],
+      "C_OUT": [
+        570,
+        620,
+        270
+      ],
+      "C_DEC": [
+        800,
+        560,
+        270
+      ],
+      "U1": [
+        960,
+        440,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "VBUS_5V",
+        "points": [
+          [
+            240,
+            480
+          ],
+          [
+            240,
+            500
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            240,
+            440
+          ],
+          [
+            240,
+            415
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "PWM_5V",
+        "points": [
+          [
+            240,
+            470
+          ],
+          [
+            300,
+            470
+          ]
+        ]
+      },
+      {
+        "net": "I2C_SCL",
+        "points": [
+          [
+            240,
+            460
+          ],
+          [
+            300,
+            460
+          ]
+        ]
+      },
+      {
+        "net": "I2C_SDA",
+        "points": [
+          [
+            240,
+            450
+          ],
+          [
+            300,
+            450
+          ]
+        ]
+      },
+      {
+        "net": "VBUS_5V",
+        "points": [
+          [
+            330,
+            640
+          ],
+          [
+            330,
+            660
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            330,
+            600
+          ],
+          [
+            330,
+            580
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "VBUS_5V",
+        "points": [
+          [
+            430,
+            660
+          ],
+          [
+            430,
+            680
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            430,
+            620
+          ],
+          [
+            430,
+            600
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            470,
+            640
+          ],
+          [
+            470,
+            660
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            570,
+            640
+          ],
+          [
+            570,
+            660
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            570,
+            600
+          ],
+          [
+            570,
+            580
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            800,
+            580
+          ],
+          [
+            800,
+            600
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            800,
+            540
+          ],
+          [
+            800,
+            520
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "3V3",
+        "points": [
+          [
+            905,
+            450
+          ],
+          [
+            905,
+            470
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            905,
+            430
+          ],
+          [
+            905,
+            410
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            1015,
+            430
+          ],
+          [
+            1015,
+            410
+          ]
+        ],
+        "label": false
+      },
+      {
+        "net": "PWM_5V",
+        "points": [
+          [
+            905,
+            440
+          ],
+          [
+            845,
+            440
+          ]
+        ]
+      },
+      {
+        "net": "I2C_SCL",
+        "points": [
+          [
+            1015,
+            450
+          ],
+          [
+            1075,
+            450
+          ]
+        ]
+      },
+      {
+        "net": "I2C_SDA",
+        "points": [
+          [
+            1015,
+            440
+          ],
+          [
+            1075,
+            440
+          ]
+        ]
+      }
+    ],
+    "flags": [
+      {
+        "net": "VBUS_5V",
+        "at": [
+          240,
+          500
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          240,
+          415
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "VBUS_5V",
+        "at": [
+          330,
+          660
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          330,
+          580
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "VBUS_5V",
+        "at": [
+          430,
+          680
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          430,
+          600
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          470,
+          660
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          570,
+          660
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          570,
+          580
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          800,
+          600
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          800,
+          520
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "3V3",
+        "at": [
+          905,
+          470
+        ],
+        "kind": "up"
+      },
+      {
+        "net": "GND",
+        "at": [
+          905,
+          410
+        ],
+        "kind": "down"
+      },
+      {
+        "net": "GND",
+        "at": [
+          1015,
+          410
+        ],
+        "kind": "down"
+      }
+    ]
+  }
+}

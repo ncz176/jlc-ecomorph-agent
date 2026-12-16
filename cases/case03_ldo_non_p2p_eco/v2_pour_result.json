@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "value": {
+    "board": {
+      "width": 1600,
+      "height": 1000,
+      "margin": 30
+    },
+    "importOk": true,
+    "stitchingVias": [
+      {
+        "x": 320,
+        "y": 140,
+        "id": "0bbc47b1d33ac1e4"
+      },
+      {
+        "x": 1260,
+        "y": 140,
+        "id": "f88ecbeb07da18bd"
+      },
+      {
+        "x": 320,
+        "y": 860,
+        "id": "b6c3f08883dce762"
+      },
+      {
+        "x": 1260,
+        "y": 860,
+        "id": "f9f20cc895d98fde"
+      }
+    ],
+    "pours": [
+      {
+        "layer": 1,
+        "id": "fec33e30a361abcd",
+        "filled": true,
+        "pouredId": "fec33e30a361abcd"
+      },
+      {
+        "layer": 2,
+        "id": "e48eedd54ba809b9",
+        "filled": true,
+        "pouredId": "e48eedd54ba809b9"
+      }
+    ],
+    "saved": true,
+    "clientDrcPassed": true,
+    "clientDrcCategories": 0,
+    "clientDrcDetails": [],
+    "savedDocs": {
+      "saved": [
+        "PCB1",
+        "schematic"
+      ]
+    }
+  }
+}

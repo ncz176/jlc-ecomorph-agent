@@ -1,0 +1,109 @@
+{
+  "project_name": "Case02_CrossDomain_I2C_Sensor",
+  "components": {
+    "J1": {
+      "name": "HOST_HDR_5P",
+      "category": "connector",
+      "locked": true,
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND",
+        "3": "PWM_5V",
+        "4": "I2C_SCL",
+        "5": "I2C_SDA"
+      }
+    },
+    "U_LDO": {
+      "name": "ME6211C33",
+      "category": "ldo",
+      "voltage_domain": "5.0V",
+      "v_in": 5.0,
+      "v_out": 3.3,
+      "dropout_v": 0.1,
+      "i_load_ma": 50.0,
+      "theta_ja": 120.0,
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "VBUS_5V"
+      }
+    },
+    "C_IN": {
+      "name": "C_IN",
+      "category": "capacitor",
+      "value": "10uF/16V",
+      "rated_voltage": 16.0,
+      "pins": {
+        "1": "VBUS_5V",
+        "2": "GND"
+      }
+    },
+    "C_OUT": {
+      "name": "C_OUT",
+      "category": "capacitor",
+      "value": "10uF/16V",
+      "rated_voltage": 16.0,
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    "C_DEC": {
+      "name": "C_DEC",
+      "category": "capacitor",
+      "value": "100nF/16V",
+      "rated_voltage": 16.0,
+      "pins": {
+        "1": "3V3",
+        "2": "GND"
+      }
+    },
+    "U1": {
+      "name": "SHT30_3V3_SENS",
+      "category": "i2c_device",
+      "voltage_domain": "3.3V",
+      "max_io_voltage": 3.3,
+      "pins": {
+        "VDD": "3V3",
+        "GND": "GND",
+        "ALERT": "PWM_5V",
+        "SDA": "I2C_SDA",
+        "SCL": "I2C_SCL",
+        "ADDR": "GND"
+      }
+    }
+  },
+  "nets": {
+    "VBUS_5V": {
+      "voltage": 5.0
+    },
+    "3V3": {
+      "voltage": 3.3
+    },
+    "GND": {
+      "voltage": 0.0
+    },
+    "PWM_5V": {
+      "voltage": 5.0
+    },
+    "I2C_SCL": {
+      "bus_type": "I2C"
+    },
+    "I2C_SDA": {
+      "bus_type": "I2C"
+    }
+  },
+  "constraints": {
+    "outline_locked": true,
+    "board_size_mm": [
+      38.1,
+      25.4
+    ],
+    "locked_components": [
+      "J1"
+    ],
+    "locked_nets": [
+      "GND"
+    ]
+  }
+}

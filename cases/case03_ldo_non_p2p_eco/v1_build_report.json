@@ -1,0 +1,230 @@
+{
+  "dir": "cases\\case03_ldo_non_p2p_eco\\v1_orig_eprj3",
+  "design": "cases\\case03_ldo_non_p2p_eco\\v1_design.json",
+  "name": "LDO_NonP2P_ECO_V1",
+  "schematic": {
+    "parts": 10,
+    "blocks": [],
+    "wiring": "ai-authored",
+    "segments": 29,
+    "flags": 17,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 10,
+    "mode": "placed-only",
+    "source": "record-emitter",
+    "layout": "ai-authored",
+    "tracks": 0,
+    "vias": 0,
+    "board": {
+      "width": 1600,
+      "height": 1000
+    },
+    "rats": 6
+  },
+  "bom": [
+    {
+      "ref": "J_VIN",
+      "device": "VIN_5V_HDR",
+      "value": "HDR-2P",
+      "footprint": "FP_HDR_2P_WIDE",
+      "lcsc": null
+    },
+    {
+      "ref": "C_IN",
+      "device": null,
+      "value": "10uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "U_LDO",
+      "device": "TPS73601DBVR",
+      "value": "TPS73601",
+      "footprint": "FP_SOT23_5_WIDE_V1",
+      "lcsc": null
+    },
+    {
+      "ref": "R_FB1",
+      "device": null,
+      "value": "18k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "R_FB2",
+      "device": null,
+      "value": "10k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C_OUT",
+      "device": null,
+      "value": "10uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "U_MCU",
+      "device": "CH32V203_MCU",
+      "value": "CH32V203",
+      "footprint": "FP_SOP4_MCU_WIDE",
+      "lcsc": null
+    },
+    {
+      "ref": "R_LED",
+      "device": null,
+      "value": "1k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "D_PWR",
+      "device": null,
+      "value": "GREEN",
+      "footprint": "LED0603",
+      "lcsc": null
+    },
+    {
+      "ref": "J_VOUT",
+      "device": "VOUT_3V3_HDR",
+      "value": "HDR-2P",
+      "footprint": "FP_HDR_2P_WIDE_OUT",
+      "lcsc": null
+    }
+  ],
+  "elapsed_ms": 84,
+  "generatedAt": "2026-12-16T12:19:36.147Z",
+  "issues": [],
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 28,
+          "pins": 42,
+          "nets": 6,
+          "unconnected": 0
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 25,
+          "nets": 6
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 25,
+        "nets": 6,
+        "parts": 10
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 25
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 25,
+          "nets": 6,
+          "parts": 10
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 25
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": []
+  },
+  "intent": {
+    "errors": [],
+    "warnings": [],
+    "checks": [
+      {
+        "id": "polarity",
+        "parts": 1
+      }
+    ],
+    "stats": {
+      "rules": 8,
+      "ran": 1
+    }
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "cases\\case03_ldo_non_p2p_eco\\v1_orig_eprj3\\sch\\Schematic1\\P1.esch2",
+        "findings": [],
+        "score": 100,
+        "counts": {
+          "parts": 10,
+          "wires": 29
+        }
+      }
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100
+  },
+  "drc": {
+    "mode": "placed-only",
+    "skipped": [
+      "D004",
+      "D006"
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100,
+    "counts": {
+      "pads": 25,
+      "tracks": 0,
+      "vias": 0,
+      "pours": 0
+    }
+  }
+}

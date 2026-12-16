@@ -1,6 +1,6 @@
 {
-  "dir": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_eprj3",
-  "design": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_design.json",
+  "dir": "cases\\case01_usbc_555_breather\\v2_healed_eprj3",
+  "design": "cases\\case01_usbc_555_breather\\v2_healed_design.json",
   "name": "USBC_555_Breather_V2",
   "schematic": {
     "parts": 15,
@@ -231,7 +231,7 @@
     "sheets": [
       {
         "sheet": "Schematic1/P1",
-        "file": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_eprj3\\sch\\Schematic1\\P1.esch2",
+        "file": "cases\\case01_usbc_555_breather\\v2_healed_eprj3\\sch\\Schematic1\\P1.esch2",
         "findings": [
           {
             "code": "L009",

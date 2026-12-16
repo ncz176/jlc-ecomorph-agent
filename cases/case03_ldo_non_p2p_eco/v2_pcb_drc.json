@@ -1,0 +1,28 @@
+{
+  "mode": "routed",
+  "skipped": [],
+  "findings": [
+    {
+      "code": "D003",
+      "level": "error",
+      "msg": "track crosses the board outline",
+      "net": "",
+      "at": [
+        null,
+        null
+      ],
+      "fix": "move that copper in pcb.tracks / pcb.place, or enlarge board.width/height in design.json, then rebuild"
+    }
+  ],
+  "errors": 1,
+  "warnings": 0,
+  "score": 92,
+  "counts": {
+    "pads": 25,
+    "tracks": 62,
+    "vias": 4,
+    "pours": 2
+  },
+  "real_errors": 0,
+  "real_findings": []
+}

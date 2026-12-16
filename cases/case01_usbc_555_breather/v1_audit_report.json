@@ -143,5 +143,5 @@
     "passed": true,
     "findings": []
   },
-  "healed_output": "C:\\Users\\developer\\Desktop\\临时\\jlc-ecomorph-agent\\cases\\case01_usbc_555_breather\\v2_healed_semantic.json"
+  "healed_output": "cases\\case01_usbc_555_breather\\v2_healed_semantic.json"
 }

@@ -1,0 +1,114 @@
+{
+  "case": "Case 04 - Abnormal Mutation Interception & Real .eprj3 SHA-256 Atomic Rollback",
+  "source_eprj3_audit_passed": true,
+  "adversarial_eco_interceptions": [
+    {
+      "id": "A1_mutate_locked_component",
+      "scenario": "越权替换已锁定主控 U1",
+      "ok": false,
+      "requires_rollback": true,
+      "blocked_reasons": [
+        "operation[0] replace_component 试图修改锁定器件 U1"
+      ],
+      "locked_verification": {
+        "locked_components_untouched": false,
+        "locked_nets_untouched": true,
+        "outline_untouched": true,
+        "checked_locked_components": [
+          "J1",
+          "U1"
+        ],
+        "checked_locked_nets": [
+          "GND"
+        ],
+        "outline_locked": true
+      }
+    },
+    {
+      "id": "A2_resize_locked_outline",
+      "scenario": "越权篡改已锁定板框尺寸 [40.64x25.4mm -> 30x20mm]",
+      "ok": false,
+      "requires_rollback": true,
+      "blocked_reasons": [
+        "operation[0] update_outline 被拒绝：板框已锁定（outline_locked=True）"
+      ],
+      "locked_verification": {
+        "locked_components_untouched": true,
+        "locked_nets_untouched": true,
+        "outline_untouched": false,
+        "checked_locked_components": [
+          "J1",
+          "U1"
+        ],
+        "checked_locked_nets": [
+          "GND"
+        ],
+        "outline_locked": true
+      }
+    },
+    {
+      "id": "A3_delete_cc_resistor_regression",
+      "scenario": "移除 R_CC1 引入新的 USB-C P0 回归违例",
+      "ok": false,
+      "requires_rollback": true,
+      "blocked_reasons": [
+        "operation[0] remove_component 试图篡改锁定网络 ['GND']"
+      ],
+      "locked_verification": {
+        "locked_components_untouched": true,
+        "locked_nets_untouched": false,
+        "outline_untouched": true,
+        "checked_locked_components": [
+          "J1",
+          "U1"
+        ],
+        "checked_locked_nets": [
+          "GND"
+        ],
+        "outline_locked": true
+      }
+    },
+    {
+      "id": "A4_ldo_thermal_runaway",
+      "scenario": "替代 LDO 热耗散超标 (Tj = 175°C > 125°C)",
+      "ok": false,
+      "requires_rollback": true,
+      "blocked_reasons": [
+        "改版后引入新增 P0 安全隐患：R-LDO-01 LDO 结温超过最大允许温度（U_REG 功耗 4.800W，结温 505.0°C 超过最大 125°C，存在过热烧毁风险，且无可行散热改进。）"
+      ],
+      "locked_verification": {
+        "locked_components_untouched": true,
+        "locked_nets_untouched": true,
+        "outline_untouched": true,
+        "checked_locked_components": [
+          "J1",
+          "U1"
+        ],
+        "checked_locked_nets": [
+          "GND"
+        ],
+        "outline_locked": true
+      }
+    }
+  ],
+  "transaction_guard_eprj3_rollback": {
+    "source_fixture": "cases/case01_usbc_555_breather/v2_healed_eprj3",
+    "protected_files_count": 5,
+    "total_bytes": 519000,
+    "tamper_diff_detected": {
+      "added": [
+        "_rogue_malicious_script.tmp"
+      ],
+      "modified": [
+        "pcb/PCB1.epcb2"
+      ],
+      "deleted": [],
+      "unchanged_count": 4,
+      "is_empty": false
+    },
+    "rolled_back": true,
+    "verified_restore": true,
+    "sha256_exact_match": true
+  },
+  "all_passed": true
+}

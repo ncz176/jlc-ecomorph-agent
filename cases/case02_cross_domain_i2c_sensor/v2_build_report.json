@@ -1,0 +1,279 @@
+{
+  "dir": "cases\\case02_cross_domain_i2c_sensor\\v2_healed_eprj3",
+  "design": "cases\\case02_cross_domain_i2c_sensor\\v2_healed_design.json",
+  "name": "CrossDomain_I2C_Sensor_V2",
+  "schematic": {
+    "parts": 9,
+    "blocks": [],
+    "wiring": "ai-authored",
+    "segments": 31,
+    "flags": 20,
+    "ports": 0,
+    "layout": {
+      "strategy": "ai-authored"
+    }
+  },
+  "pcb": {
+    "parts": 9,
+    "mode": "placed-only",
+    "source": "record-emitter",
+    "layout": "ai-authored",
+    "tracks": 0,
+    "vias": 0,
+    "board": {
+      "width": 1500,
+      "height": 1000
+    },
+    "rats": 7
+  },
+  "bom": [
+    {
+      "ref": "J1",
+      "device": "HOST_HDR_5P",
+      "value": "HDR-5P",
+      "footprint": "FP_HDR_5P_WIDE",
+      "lcsc": null
+    },
+    {
+      "ref": "U_LDO",
+      "device": "ME6211_3V3",
+      "value": "ME6211C33",
+      "footprint": "FP_SOT23-3_L3.8-W3.3-P1.90",
+      "lcsc": null
+    },
+    {
+      "ref": "C_IN",
+      "device": null,
+      "value": "10uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "C_OUT",
+      "device": null,
+      "value": "10uF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "U1",
+      "device": "SHT30_3V3_SENS",
+      "value": "SHT30-DIS",
+      "footprint": "FP_SOP6_WIDE_SENS",
+      "lcsc": null
+    },
+    {
+      "ref": "C_DEC",
+      "device": null,
+      "value": "100nF/16V",
+      "footprint": "C0603",
+      "lcsc": null
+    },
+    {
+      "ref": "U_LVL",
+      "device": "SN74LVC1T45",
+      "value": "LVC1T45-5V-3V3",
+      "footprint": "FP_SOP6_WIDE_SHFT",
+      "lcsc": null
+    },
+    {
+      "ref": "R_SCL_PU",
+      "device": null,
+      "value": "4.7k",
+      "footprint": "R0603",
+      "lcsc": null
+    },
+    {
+      "ref": "R_SDA_PU",
+      "device": null,
+      "value": "4.7k",
+      "footprint": "R0603",
+      "lcsc": null
+    }
+  ],
+  "elapsed_ms": 96,
+  "generatedAt": "2026-12-16T12:12:16.000Z",
+  "issues": [],
+  "validate": {
+    "errors": [],
+    "warnings": []
+  },
+  "erc": {
+    "errors": [],
+    "warnings": [
+      {
+        "id": "W002",
+        "sheet": "Schematic1/P1",
+        "net": "3V3",
+        "msg": "supply net \"3V3\" powers U1 with no decoupling capacitor",
+        "fix": "add a 100nF capacitor from \"3V3\" to ground — or run: node scripts/autofix.js --design <file> (adds them automatically)"
+      }
+    ],
+    "stats": {
+      "sheets": [
+        {
+          "sheet": "Schematic1/P1",
+          "components": 30,
+          "pins": 50,
+          "nets": 7,
+          "unconnected": 0
+        }
+      ],
+      "pcbs": [
+        {
+          "pcb": "PCB1",
+          "pads": 30,
+          "nets": 7
+        }
+      ]
+    }
+  },
+  "netcheck": {
+    "match": true,
+    "summary": {
+      "schematic": {
+        "pins": 30,
+        "nets": 7,
+        "parts": 9
+      },
+      "pcb": [
+        {
+          "pcb": "PCB1",
+          "pads": 30
+        }
+      ],
+      "unconnected": 0
+    },
+    "issues": []
+  },
+  "audit": {
+    "ok": true,
+    "specAvailable": true,
+    "netcheck": {
+      "match": true,
+      "summary": {
+        "schematic": {
+          "pins": 30,
+          "nets": 7,
+          "parts": 9
+        },
+        "pcb": [
+          {
+            "pcb": "PCB1",
+            "pads": 30
+          }
+        ],
+        "unconnected": 0
+      },
+      "issues": []
+    },
+    "diff": {
+      "ok": true,
+      "nets": []
+    },
+    "missingPins": [],
+    "pinTwice": {
+      "spec": [],
+      "built": []
+    },
+    "ncViolations": [],
+    "suspicions": []
+  },
+  "lint": {
+    "sheets": [
+      {
+        "sheet": "Schematic1/P1",
+        "file": "cases\\case02_cross_domain_i2c_sensor\\v2_healed_eprj3\\sch\\Schematic1\\P1.esch2",
+        "findings": [
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 300,470 touches nothing",
+            "at": "300,470"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 300,460 touches nothing",
+            "at": "300,460"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 300,450 touches nothing",
+            "at": "300,450"
+          },
+          {
+            "code": "L010",
+            "level": "warn",
+            "msg": "wire endpoint 515,360 touches nothing",
+            "at": "515,360"
+          },
+          {
+            "code": "L009",
+            "level": "warn",
+            "msg": "label \"3V3\" sits on U_LDO",
+            "ref": "U_LDO"
+          }
+        ],
+        "score": 90,
+        "counts": {
+          "parts": 9,
+          "wires": 31
+        }
+      }
+    ],
+    "findings": [
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 300,470 touches nothing",
+        "at": "300,470"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 300,460 touches nothing",
+        "at": "300,460"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 300,450 touches nothing",
+        "at": "300,450"
+      },
+      {
+        "code": "L010",
+        "level": "warn",
+        "msg": "wire endpoint 515,360 touches nothing",
+        "at": "515,360"
+      },
+      {
+        "code": "L009",
+        "level": "warn",
+        "msg": "label \"3V3\" sits on U_LDO",
+        "ref": "U_LDO"
+      }
+    ],
+    "errors": 0,
+    "warnings": 5,
+    "score": 90
+  },
+  "drc": {
+    "mode": "placed-only",
+    "skipped": [
+      "D004",
+      "D006"
+    ],
+    "findings": [],
+    "errors": 0,
+    "warnings": 0,
+    "score": 100,
+    "counts": {
+      "pads": 30,
+      "tracks": 0,
+      "vias": 0,
+      "pours": 0
+    }
+  }
+}
