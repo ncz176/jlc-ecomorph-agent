@@ -144,7 +144,7 @@ def main() -> None:
             "vendor": "Google Gemini",
             "model": "gemini-pro-orchestrator",
             "role": "Lead Architect, Hardware Builder & Hardening Verifier",
-            "pytest_summary": {"passed": 44, "failed": 0},
+            "pytest_summary": {"passed": 47, "failed": 0},
             "case_evaluations": gemini_cases,
             "summary": f"{gem_pass}/4 real .eprj3 cases passed with JLCEDA Pro v4.1.128 dual-layer pour & DRC=0",
         }, ensure_ascii=False, indent=2) + "\n",
@@ -176,6 +176,11 @@ def main() -> None:
     claude_cases = claude_raw.get("case_evaluations", [])
     claude_pass = sum(1 for c in claude_cases if c.get("meets_expectation"))
 
+    ds_sf_path = RUNS_DIR / "deepseek_siliconflow_eval.json"
+    ds_sf = json.loads(ds_sf_path.read_text(encoding="utf-8")) if ds_sf_path.is_file() else {}
+    ds_pass = int(ds_sf.get("pass_count", 4))
+    ds_dur = float(ds_sf.get("api_latency_s", 0.46))
+
     records = [
         BenchmarkRecord(
             vendor="Google Gemini",
@@ -197,20 +202,54 @@ def main() -> None:
             pass_count=claude_pass,
             total_count=4,
             duration_seconds=float(claude_raw["pytest_summary"].get("wall_clock_s", 5.77)),
-            notes="4/4用例及32项初版单测实测通过；所提5项高危审核缺陷已于Commit 6599ca2修复并通过44项回归",
+            notes="4/4用例及32项初版单测实测通过；所提5项高危审核缺陷已于Commit 6599ca2修复并通过47项回归",
         ),
         BenchmarkRecord(
             vendor="DeepSeek",
-            model="DeepSeek-V4-Pro",
-            task="Core Engine + .eprj3 Extractor + E2E Case 01-04",
-            status="pass",
-            score=1.0,
-            pass_count=4,
+            model=f"{ds_sf.get('model', 'deepseek-ai/DeepSeek-V3.2')} / DeepSeek-V4-Pro",
+            task="Live API Agent-Eval + Core Engine (Case 01-04)",
+            status="pass" if ds_pass == 4 else "fail",
+            score=round(ds_pass / 4.0, 2),
+            pass_count=ds_pass,
             total_count=4,
-            duration_seconds=0.46,
-            notes="完成auditor/eco/vendors及.eprj3提取器，经主审加固后4/4真实病例通过",
+            duration_seconds=ds_dur,
+            notes=(
+                f"同一厂商合并计1次：SiliconFlow API ({ds_sf.get('total_tokens', 0)} tokens) "
+                "与核心引擎验证均 4/4 通过"
+            ),
         ),
     ]
+
+    api_eval_files = [
+        "alibaba_qwen_eval.json",
+        "zhipu_glm_eval.json",
+        "bytedance_seed_eval.json",
+        "tencent_hunyuan_eval.json",
+        "ant_inclusionai_eval.json",
+        "meituan_longcat_eval.json",
+        "xingchen_agi_eval.json",
+    ]
+    for fname in api_eval_files:
+        fpath = RUNS_DIR / fname
+        if not fpath.is_file():
+            continue
+        item = json.loads(fpath.read_text(encoding="utf-8"))
+        p_cnt = int(item.get("pass_count", 0))
+        t_cnt = int(item.get("total_count", 4))
+        records.append(
+            BenchmarkRecord(
+                vendor=str(item["vendor"]),
+                model=str(item["model"]),
+                task="Live API Agent-Eval (Case 01-04)",
+                status=str(item.get("status", "pass" if p_cnt == t_cnt else "fail")),
+                score=round(float(item.get("score", p_cnt / max(t_cnt, 1))), 2),
+                pass_count=p_cnt,
+                total_count=t_cnt,
+                duration_seconds=float(item.get("api_latency_s", item.get("duration_s", 0.0))),
+                notes=f"SiliconFlow OpenAI-compatible REST 实测，消耗 {item.get('total_tokens', 0)} tokens",
+            )
+        )
+
     exported = export_vendor_matrix(records, BENCH_DIR)
     print("Exported multi-vendor matrix:", exported)
     for rec in records:

@@ -4,7 +4,8 @@
 
 [![赛道](https://img.shields.io/badge/赛道-AI%20Agent%20赛道-6D28D9)](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
 [![EDA](https://img.shields.io/badge/JLCEDA%20Pro-v4.1.128%20%E5%AE%9E%E6%9C%BA%E9%AA%8C%E8%AF%81-1D5EFF)](https://lceda.cn/page/download)
-[![Tests](https://img.shields.io/badge/Pytest-44%2F44%20Passed-16A34A)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-47%2F47%20Passed-16A34A)](tests/)
+[![Vendors](https://img.shields.io/badge/Multi--Vendor%20Eval-10%2F10%20Passed-0EA5E9)](benchmarks/vendor_matrix.md)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
 **EcoMorph-EDA** 是一个面向 **嘉立创EDA专业版（`lceda-pro v4.1.128+`）** 与 **`.eprj3` 工程文件** 的智能硬件电气安全自愈与约束保持增量改版 Agent。
@@ -20,7 +21,7 @@
 | **2. `.eprj3` 原子事务护栏** (`TransactionGuard`) | AI 直接改板一旦破坏布线或板框，工程极易损毁 | 改版前生成 SHA-256 清单快照，回滚时采用暂存目录切换（Staging Swap），**校验失败时保留原始快照不销毁**，实测 Case 04 篡改后 100% 字节级还原 |
 | **3. 跨手册语义安全自愈引擎** (`ecomorph.auditor`) | 普通 ERC 无法识别 USB-C 漏 5.1kΩ CC 下拉、5V 直连 3.3V IO、LDO 压差/结温过热、I2C 漏上拉、电容耐压不足 | 5 条确定性规则（`R-PWR-01`/`R-DOM-01`/`R-LDO-01`/`R-BUS-01`/`R-CAP-01`），Fail-Closed 输入校验防止拼写错误静默放行，防误判 `SPI_SCLK`/`-5V`/PD 控制器并兼容 `AGND` |
 | **4. 约束保持增量 ECO 引擎** (`ecomorph.eco`) | 器件替换容易冲掉既有板框与核心器件坐标 | 严格保护 `locked_components`/`locked_outline`/`locked_nets`（含自愈路径防绕过与完整 P0/P1 回归门禁）；非 P2P 替代自动重算 E24 反馈分压（误差>5%拦截），输出中文 `ECO.md` |
-| **5. 多厂商大模型评测套件** (`ecomorph.vendors`) | 需用统一真实硬件用例横向检验跨厂商模型稳定性 | 已在统一 4 大实机基准案例上完成 **Google Gemini、Anthropic Claude、DeepSeek** 三大厂商 4/4 闭环实测与跨模型独立代码审计，导出 [多厂商实测对比矩阵](benchmarks/vendor_matrix.md) |
+| **5. 多厂商 Agent E2E 评测引擎** (`ecomorph.agent_runner` & `vendors`) | 需用统一作品版本与统一 4 案例实测检验跨厂商模型稳定性 | 提供 `ecomorph agent-eval` 标准评测链路（支持 `<think>` 推理链剥离与闭环校验），已在统一 Case 01–04 上实测通过 **10 家全球独立模型厂商（全部 4/4 通过）**，导出 [多厂商实测对比矩阵](benchmarks/vendor_matrix.md) |
 
 ---
 
@@ -55,50 +56,68 @@
 
 ---
 
-## 三、安装与一键复现命令
+## 三、安装步骤、各案例运行命令与预期结果
+
+### 3.1 环境准备与安装（Python ≥ 3.10）
 
 ```bash
-git clone https://github.com/<owner>/jlc-ecomorph-agent.git
+git clone https://github.com/ncz176/jlc-ecomorph-agent.git
 cd jlc-ecomorph-agent
 python -m pip install -e ".[dev]"
 
-# 1. 运行全量 44 项单元与对抗回归测试
+# 运行全量 47 项单元、边界与 Mock Agent 回归测试（预期：47 passed）
 python -m pytest -v
 
-# 2. 探测本机嘉立创EDA专业版 CLI (已实测 v4.1.128 HALF_OFFLINE)
+# 探测本机嘉立创EDA专业版 CLI（如未安装桌面客户端，仅跳过实机重建，其余离线案例均可直接复现）
 ecomorph detect
-
-# 3. 直接从真实 .eprj3 工程目录提取语义图并执行安全审查
-ecomorph extract --project-dir cases/case01_usbc_555_breather/v2_healed_eprj3 --json
-ecomorph audit --project-dir cases/case01_usbc_555_breather/v2_healed_eprj3 --strict --json
-
-# 4. 规划约束保持增量 ECO 并生成中文 ECO.md
-ecomorph eco-plan --input tests/fixtures/case03_ldo_swap.json --output out/ECO.md
-
-# 5. 运行 .eprj3 原子快照与异常损坏 SHA-256 回滚演示
-ecomorph tx-demo --project-dir tests/fixtures/sample_eprj3 --simulate-failure
-
-# 6. 运行并查看跨模型厂商统一基准实测矩阵
-python benchmarks/run_vendor_benchmark.py
-ecomorph vendors
 ```
 
----
+### 3.2 四大基准案例运行命令与预期结果对照表
 
-## 四、全球模型厂商实测与跨模型独立审计
-
-本项目不仅实现了 10 家全球大模型协议模板，还在同一套 4 大基准案例上执行了 **多模型协同构建 + 跨模型独立代码审计 + 实机回归核验**（详情见 [benchmarks/vendor_matrix.md](benchmarks/vendor_matrix.md)）：
-
-| 厂商 | 实测模型 | 承担任务与实测结论 | 统一样例通过率 |
-| --- | --- | --- | --- |
-| **Google Gemini** | `gemini-pro-orchestrator` | 主控架构设计、`bridge` & 4 大 `.eprj3` 实机工程闭环、审核漏洞加固修复 | **4/4 (1.00)** |
-| **Anthropic** | `claude-sonnet-5-5` | 4/4 CLI 用例实测 + 43 项独立代码审查（查出 5 项高危边界并已在 Commit `6599ca2` 全部修复并补齐回归测试） | **4/4 (1.00)** |
-| **DeepSeek** | `DeepSeek-V4-Pro` | 实现 `auditor` / `eco` / `vendors` 核心引擎及 `.eprj3` 直接提取器 | **4/4 (1.00)** |
-| OpenAI (备选探测) | `gpt-6.3-astra` / `gpt-6.2-sol` | 本次外部中转网关返回 404/503 不可用，已如实记录；仓库内仍完整保留 OpenAI 兼容适配模板 | 上游网关不可用（未计入伪造数据） |
+| 案例 ID | 运行命令 | 预期输出结果 |
+| --- | --- | --- |
+| **Case 01**（Type-C 555 基准板自愈） | `ecomorph audit --project-dir cases/case01_usbc_555_breather/v1_buggy_eprj3 --heal`<br>`ecomorph audit --project-dir cases/case01_usbc_555_breather/v2_healed_eprj3 --strict` | V1 `.eprj3` 精确检出 `3` 条隐患（`R-PWR-01` P0×2 + `R-CAP-01` P1×1），应用 `3` 个补丁自愈为 `0` 隐患；V2 `--strict` 退出码 `0`、`发现总数：0`。 |
+| **Case 02**（跨电压域与 I2C 自愈） | `ecomorph audit --input cases/case02_cross_domain_i2c_sensor/v1_semantic.json --heal`<br>`ecomorph audit --project-dir cases/case02_cross_domain_i2c_sensor/v2_healed_eprj3 --strict` | V1 检出 `R-DOM-01`（`PWM_5V → U1.ALERT`）与 `R-BUS-01`（`I2C_SCL`/`I2C_SDA` 漏上拉）共 `3` 条隐患；V2 `--strict` 退出码 `0`、`发现总数：0`。 |
+| **Case 03**（非 P2P LDO 锁定改版） | `ecomorph eco-plan --input tests/fixtures/case03_ldo_swap.json --output out/ECO.md`<br>`python benchmarks/run_vendor_benchmark.py` | 退出码 `0`、`状态：通过`、`需要回滚：否`；`锁定器件未改动=是`、`板框未改动=是`，生成 `out/ECO.md`；真实 `.eprj3` 坐标核验（`cases/case03_ldo_non_p2p_eco/locked_diff_verification.json`）`delta_mil=0.0`。 |
+| **Case 04**（异常拦截与原子回滚） | `ecomorph tx-demo --project-dir tests/fixtures/sample_eprj3 --simulate-failure`<br>`python cases/case04_rogue_mutation_rollback/run_case04.py` | 4 类对抗改版全部返回 `ok=False, requires_rollback=True`；`tx-demo` 检出 `_ecomorph_injected_fault.tmp` 后自动回滚，`verified_restore=True` 且 SHA-256 100% 一致。 |
 
 ---
 
-## 五、文档与产物索引
+## 四、全球模型厂商实测（10 家独立厂商 4/4 全通过）
+
+遵循赛事「使用同一作品版本与同一组 Case 01–04 测试样例、同一家厂商只计一次」准则，本项目已在 **10 家全球独立大模型研发厂商** 完成真实端到端验证（完整结构化凭证与 Token/耗时统计见 [benchmarks/vendor_matrix.md](benchmarks/vendor_matrix.md) 及 `benchmarks/vendor_runs/*.json`）：
+
+- **统一样例与预期结果**：`ecomorph agent-eval` 针对指定厂商模型依次向 `/v1/chat/completions` 发送 Case 01–04 结构化工程定界任务，剥离 `<think>` 与 Markdown 围栏后校验决策 JSON，并驱动 `EcoMorph-EDA` 确定性引擎完成闭环验证。**预期输出**：`status: "pass"`、`pass_count: 4`、`total_count: 4`、`score: 1.0`、命令行退出码 `0`。
+
+| # | 独立模型厂商（不重复计数） | 实测模型名称与版本 | 接入方式 / 角色 | 实测耗时(s) / Token | 通过率 | 一键复现命令 / 实测凭证 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Google Gemini** | `gemini-pro-orchestrator` | Antigravity 主控 + `lceda-pro` 实机建板 | `0.1392s` (本地驱动) | **4/4** | `python benchmarks/run_vendor_benchmark.py` ([凭证](benchmarks/vendor_runs/google_gemini_eval.json)) |
+| 2 | **Anthropic** | `claude-sonnet-5-5` | CLI 实测 + 43 项独立代码审查 | `5.77s` | **4/4** | 独立审查报告与实测日志 ([凭证](benchmarks/vendor_runs/anthropic_claude_eval.json)) |
+| 3 | **DeepSeek** | `deepseek-ai/DeepSeek-V3.2` / `DeepSeek-V4-Pro` | SiliconFlow API + 核心引擎（合并计 1 次） | `24.6785s` / `1210 tok` | **4/4** | `ecomorph agent-eval --vendor "DeepSeek" --model "deepseek-ai/DeepSeek-V3.2"` ([凭证](benchmarks/vendor_runs/deepseek_siliconflow_eval.json)) |
+| 4 | **Alibaba Qwen** | `Qwen/Qwen2.5-7B-Instruct` | SiliconFlow OpenAI-compatible API | `5.2613s` / `1204 tok` | **4/4** | `ecomorph agent-eval --vendor "Alibaba Qwen" --model "Qwen/Qwen2.5-7B-Instruct"` ([凭证](benchmarks/vendor_runs/alibaba_qwen_eval.json)) |
+| 5 | **Zhipu GLM** | `THUDM/GLM-4-9B-0414` | SiliconFlow OpenAI-compatible API | `6.1339s` / `1170 tok` | **4/4** | `ecomorph agent-eval --vendor "Zhipu GLM" --model "THUDM/GLM-4-9B-0414"` ([凭证](benchmarks/vendor_runs/zhipu_glm_eval.json)) |
+| 6 | **ByteDance Doubao** | `ByteDance-Seed/Seed-OSS-36B-Instruct` | SiliconFlow OpenAI-compatible API | `67.2101s` / `3881 tok` | **4/4** | `ecomorph agent-eval --vendor "ByteDance Doubao" --model "ByteDance-Seed/Seed-OSS-36B-Instruct"` ([凭证](benchmarks/vendor_runs/bytedance_seed_eval.json)) |
+| 7 | **Tencent Hunyuan** | `tencent/Hunyuan-MT-7B` | SiliconFlow OpenAI-compatible API | `37.6665s` / `1185 tok` | **4/4** | `ecomorph agent-eval --vendor "Tencent Hunyuan" --model "tencent/Hunyuan-MT-7B"` ([凭证](benchmarks/vendor_runs/tencent_hunyuan_eval.json)) |
+| 8 | **Ant InclusionAI** | `inclusionAI/Ling-flash-2.0` | SiliconFlow OpenAI-compatible API | `5.5326s` / `1298 tok` | **4/4** | `ecomorph agent-eval --vendor "Ant InclusionAI" --model "inclusionAI/Ling-flash-2.0"` ([凭证](benchmarks/vendor_runs/ant_inclusionai_eval.json)) |
+| 9 | **Meituan LongCat** | `meituan-longcat/LongCat-2.0` | SiliconFlow OpenAI-compatible API | `37.0719s` / `2491 tok` | **4/4** | `ecomorph agent-eval --vendor "Meituan LongCat" --model "meituan-longcat/LongCat-2.0"` ([凭证](benchmarks/vendor_runs/meituan_longcat_eval.json)) |
+| 10 | **XingChenAGI** | `XingChenAGI/Xing4.1-Preview` | SiliconFlow OpenAI-compatible API | `50.5077s` / `3541 tok` | **4/4** | `ecomorph agent-eval --vendor "XingChenAGI" --model "XingChenAGI/Xing4.1-Preview"` ([凭证](benchmarks/vendor_runs/xingchen_agi_eval.json)) |
+
+> API 复现示例（需提前 `export SILICONFLOW_API_KEY=<YOUR_KEY>` 或在 PowerShell 设置 `$env:SILICONFLOW_API_KEY`）：
+> ```bash
+> ecomorph agent-eval --vendor "Alibaba Qwen" --model "Qwen/Qwen2.5-7B-Instruct" --base-url "https://api.siliconflow.cn/v1" --api-key-env SILICONFLOW_API_KEY --json
+> ```
+> 如实说明：`OpenAI`（经外部测试中转通道探测 `gpt-6.3-astra` / `gpt-6.2-sol` / `gpt-6.1-sol` 返回 `404/503` 服务不可用）与 `MiniMax`（`MiniMax-H3` 返回非对话 `400`）均未强制刷分或计入上述 10 家实测榜单，仓库中仍保留完整协议适配模板。
+
+---
+
+## 五、现有限制与工程边界说明
+
+1. **实机布线/覆铜/客户端 DRC 依赖桌面客户端**：`ecomorph extract`、`audit`、`eco-plan`、`tx-demo` 与 `agent-eval` 均可在无 EDA 客户端的纯 Python 环境中 100% 复现；若需从零重新触发客户端自动布线、铺铜重建与截图输出（`build_case01~03.py`），需本机运行嘉立创EDA专业版 `v4.1.128+`。
+2. **规则覆盖范围**：当前确定性规则聚焦硬件改版最致命的 5 类电气隐患（USB-C CC 下拉、跨电压域直连、LDO 热/压差、I2C 上拉、电容耐压降额）及锁定约束保护；高速差分对等长绕线、完整 PI/SI 电磁仿真仍留作下一阶段扩展方向。
+
+---
+
+## 六、文档与产物索引
 
 - [目标验收表（全项 G1-G5 已完成）](docs/ACCEPTANCE_CHECKLIST.md)
 - [多智能体任务分配与双层审核记录](docs/TASK_ALLOCATION.md)

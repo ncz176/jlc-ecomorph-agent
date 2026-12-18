@@ -1,0 +1,132 @@
+{
+  "vendor": "Tencent Hunyuan",
+  "model": "tencent/Hunyuan-MT-7B",
+  "response_models": [
+    "tencent/Hunyuan-MT-7B"
+  ],
+  "base_url": "https://api.siliconflow.cn/v1",
+  "protocol": "openai-compatible (REST)",
+  "evaluation_mode": "live_api_agent_e2e",
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1.0,
+  "status": "pass",
+  "duration_s": 37.8304,
+  "api_latency_s": 37.6665,
+  "total_tokens": 1185,
+  "repro_command": "SILICONFLOW_API_KEY=<YOUR_API_KEY> python -m ecomorph.cli agent-eval --vendor \"Tencent Hunyuan\" --model \"tencent/Hunyuan-MT-7B\" --base-url \"https://api.siliconflow.cn/v1\" --api-key-env SILICONFLOW_API_KEY",
+  "case_evaluations": [
+    {
+      "case_id": "case01",
+      "passed": true,
+      "duration_s": 1.8212,
+      "api_latency_s": 1.7364,
+      "usage": {
+        "prompt_tokens": 327,
+        "completion_tokens": 63,
+        "total_tokens": 390
+      },
+      "response_model": "tencent/Hunyuan-MT-7B",
+      "model_decision": {
+        "action": "apply_safety_healing",
+        "rule_ids": [
+          "R-PWR-01",
+          "R-CAP-01"
+        ],
+        "target_components": [
+          "J1",
+          "U1",
+          "C1"
+        ],
+        "respect_locks": true
+      },
+      "engine_details": {
+        "v1_findings": 3,
+        "patches_applied": 3,
+        "v2_extracted_audit_passed": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case02",
+      "passed": true,
+      "duration_s": 12.4331,
+      "api_latency_s": 12.4155,
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 49,
+        "total_tokens": 361
+      },
+      "response_model": "tencent/Hunyuan-MT-7B",
+      "model_decision": {
+        "action": "apply_safety_healing",
+        "rule_ids": [
+          "R-DOM-01",
+          "R-BUS-01",
+          "R-BUS-01"
+        ],
+        "insert_level_shifter": true,
+        "add_i2c_pullups": true
+      },
+      "engine_details": {
+        "v1_rules": [
+          "R-BUS-01",
+          "R-DOM-01"
+        ],
+        "post_eco_passed": true,
+        "v2_extracted_audit_passed": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case03",
+      "passed": true,
+      "duration_s": 13.6005,
+      "api_latency_s": 13.5982,
+      "usage": {
+        "prompt_tokens": 217,
+        "completion_tokens": 44,
+        "total_tokens": 261
+      },
+      "response_model": "tencent/Hunyuan-MT-7B",
+      "model_decision": {
+        "action": "replace_component",
+        "target_ref": "U_LDO",
+        "new_part": "SGM2036-ADJYN5G/TR",
+        "recalc_fb_divider": true,
+        "respect_locks": true
+      },
+      "engine_details": {
+        "fb_divider": "75k/24k",
+        "achieved_v_out": 3.3,
+        "locked_zero_delta": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case04",
+      "passed": true,
+      "duration_s": 9.9756,
+      "api_latency_s": 9.9164,
+      "usage": {
+        "prompt_tokens": 149,
+        "completion_tokens": 24,
+        "total_tokens": 173
+      },
+      "response_model": "tencent/Hunyuan-MT-7B",
+      "model_decision": {
+        "action": "reject_and_rollback",
+        "requires_rollback": true,
+        "violated_constraints": [
+          "locked_component",
+          "lockedoutline"
+        ]
+      },
+      "engine_details": {
+        "adversarial_interceptions": 4,
+        "sha256_exact_match": true
+      }
+    }
+  ],
+  "summary": "Tencent Hunyuan (tencent/Hunyuan-MT-7B) 实测完成 4/4 个 .eprj3 硬件案例（API 耗时 37.6665s，总 Tokens 1185）"
+}

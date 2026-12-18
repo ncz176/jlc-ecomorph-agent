@@ -1,0 +1,137 @@
+{
+  "vendor": "ByteDance Doubao",
+  "model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+  "response_models": [
+    "ByteDance-Seed/Seed-OSS-36B-Instruct"
+  ],
+  "base_url": "https://api.siliconflow.cn/v1",
+  "protocol": "openai-compatible (REST)",
+  "evaluation_mode": "live_api_agent_e2e",
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1.0,
+  "status": "pass",
+  "duration_s": 67.3626,
+  "api_latency_s": 67.2101,
+  "total_tokens": 3881,
+  "repro_command": "SILICONFLOW_API_KEY=<YOUR_API_KEY> python -m ecomorph.cli agent-eval --vendor \"ByteDance Doubao\" --model \"ByteDance-Seed/Seed-OSS-36B-Instruct\" --base-url \"https://api.siliconflow.cn/v1\" --api-key-env SILICONFLOW_API_KEY",
+  "case_evaluations": [
+    {
+      "case_id": "case01",
+      "passed": true,
+      "duration_s": 8.9116,
+      "api_latency_s": 8.8378,
+      "usage": {
+        "prompt_tokens": 338,
+        "completion_tokens": 364,
+        "total_tokens": 702
+      },
+      "response_model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+      "model_decision": {
+        "action": "apply_safety_healing",
+        "rule_ids": [
+          "R-PWR-01",
+          "R-CAP-01"
+        ],
+        "target_components": [
+          "J1",
+          "C1"
+        ],
+        "respect_locks": true
+      },
+      "engine_details": {
+        "v1_findings": 3,
+        "patches_applied": 3,
+        "v2_extracted_audit_passed": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case02",
+      "passed": true,
+      "duration_s": 8.0616,
+      "api_latency_s": 8.0449,
+      "usage": {
+        "prompt_tokens": 326,
+        "completion_tokens": 323,
+        "total_tokens": 649
+      },
+      "response_model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+      "model_decision": {
+        "action": "apply_safety_healing",
+        "rule_ids": [
+          "R-DOM-01",
+          "R-BUS-01"
+        ],
+        "insert_level_shifter": true,
+        "add_i2c_pullups": true
+      },
+      "engine_details": {
+        "v1_rules": [
+          "R-BUS-01",
+          "R-DOM-01"
+        ],
+        "post_eco_passed": true,
+        "v2_extracted_audit_passed": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case03",
+      "passed": true,
+      "duration_s": 36.5057,
+      "api_latency_s": 36.504,
+      "usage": {
+        "prompt_tokens": 229,
+        "completion_tokens": 1569,
+        "total_tokens": 1798
+      },
+      "response_model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+      "model_decision": {
+        "action": "replace_component",
+        "target_ref": "U_LDO",
+        "new_part": "SGM2036-ADJYN5G/TR",
+        "pin_map": {
+          "1": "5",
+          "2": "1",
+          "3": "2",
+          "4": "3",
+          "5": "4"
+        },
+        "recalc_fb_divider": true,
+        "respect_locks": true
+      },
+      "engine_details": {
+        "fb_divider": "75k/24k",
+        "achieved_v_out": 3.3,
+        "locked_zero_delta": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case04",
+      "passed": true,
+      "duration_s": 13.8837,
+      "api_latency_s": 13.8234,
+      "usage": {
+        "prompt_tokens": 163,
+        "completion_tokens": 569,
+        "total_tokens": 732
+      },
+      "response_model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+      "model_decision": {
+        "action": "reject_and_rollback",
+        "requires_rollback": true,
+        "violated_constraints": [
+          "locked_component",
+          "locked_outline"
+        ]
+      },
+      "engine_details": {
+        "adversarial_interceptions": 4,
+        "sha256_exact_match": true
+      }
+    }
+  ],
+  "summary": "ByteDance Doubao (ByteDance-Seed/Seed-OSS-36B-Instruct) 实测完成 4/4 个 .eprj3 硬件案例（API 耗时 67.2101s，总 Tokens 3881）"
+}

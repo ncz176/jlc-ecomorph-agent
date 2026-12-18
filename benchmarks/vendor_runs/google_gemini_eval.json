@@ -3,14 +3,14 @@
   "model": "gemini-pro-orchestrator",
   "role": "Lead Architect, Hardware Builder & Hardening Verifier",
   "pytest_summary": {
-    "passed": 44,
+    "passed": 47,
     "failed": 0
   },
   "case_evaluations": [
     {
       "case_id": "case01",
       "passed": true,
-      "duration_s": 0.0308,
+      "duration_s": 0.0566,
       "details": {
         "v1_findings": 3,
         "patches_applied": 3,
@@ -21,7 +21,7 @@
     {
       "case_id": "case02",
       "passed": true,
-      "duration_s": 0.0173,
+      "duration_s": 0.028,
       "details": {
         "v1_rules": [
           "R-BUS-01",
@@ -35,7 +35,7 @@
     {
       "case_id": "case03",
       "passed": true,
-      "duration_s": 0.0017,
+      "duration_s": 0.0028,
       "details": {
         "fb_divider": "75k/24k",
         "achieved_v_out": 3.3,
@@ -46,7 +46,7 @@
     {
       "case_id": "case04",
       "passed": true,
-      "duration_s": 0.0479,
+      "duration_s": 0.0518,
       "details": {
         "adversarial_interceptions": 4,
         "sha256_exact_match": true

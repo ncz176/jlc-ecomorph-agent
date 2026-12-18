@@ -48,15 +48,18 @@
 
 ---
 
-## 4. 计划接入的全球模型厂商（`model_vendors`，最多 10 家）
-报名时建议逐行添加以下计划验证的厂商（后续可按实际完成评测的模型名单在「提交作品」时更新）：
-1. `Google Gemini`
-2. `OpenAI`
-3. `Anthropic`
-4. `DeepSeek`
-5. `Alibaba Qwen`
-6. `Zhipu GLM`
-7. `Moonshot Kimi`
+## 4. 已验证的全球模型厂商清单（实测全部 4/4 通过，共 10 家独立厂商）
+以下 10 家均为统一 4 案例实测 4/4 通过的独立厂商（含实测 JSON 凭证，可直接逐行填入提交表单）：
+1. `Google Gemini` (`gemini-pro-orchestrator`)
+2. `Anthropic` (`claude-sonnet-5-5`)
+3. `DeepSeek` (`deepseek-ai/DeepSeek-V3.2` / `DeepSeek-V4-Pro`，同一厂商合并计 1 次)
+4. `Alibaba Qwen` (`Qwen/Qwen2.5-7B-Instruct`)
+5. `Zhipu GLM` (`THUDM/GLM-4-9B-0414`)
+6. `ByteDance Doubao` (`ByteDance-Seed/Seed-OSS-36B-Instruct`)
+7. `Tencent Hunyuan` (`tencent/Hunyuan-MT-7B`)
+8. `Ant InclusionAI` (`inclusionAI/Ling-flash-2.0`)
+9. `Meituan LongCat` (`meituan-longcat/LongCat-2.0`)
+10. `XingChenAGI` (`XingChenAGI/Xing4.1-Preview`)
 
 ---
 

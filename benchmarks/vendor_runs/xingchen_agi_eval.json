@@ -1,0 +1,130 @@
+{
+  "vendor": "XingChenAGI",
+  "model": "XingChenAGI/Xing4.1-Preview",
+  "response_models": [
+    "XingChenAGI/Xing4.1-Preview"
+  ],
+  "base_url": "https://api.siliconflow.cn/v1",
+  "protocol": "openai-compatible (REST)",
+  "evaluation_mode": "live_api_agent_e2e",
+  "pass_count": 4,
+  "total_count": 4,
+  "score": 1.0,
+  "status": "pass",
+  "duration_s": 50.6946,
+  "api_latency_s": 50.5077,
+  "total_tokens": 3541,
+  "repro_command": "SILICONFLOW_API_KEY=<YOUR_API_KEY> python -m ecomorph.cli agent-eval --vendor \"XingChenAGI\" --model \"XingChenAGI/Xing4.1-Preview\" --base-url \"https://api.siliconflow.cn/v1\" --api-key-env SILICONFLOW_API_KEY",
+  "case_evaluations": [
+    {
+      "case_id": "case01",
+      "passed": true,
+      "duration_s": 18.1714,
+      "api_latency_s": 18.0646,
+      "usage": {
+        "prompt_tokens": 329,
+        "completion_tokens": 899,
+        "total_tokens": 1228
+      },
+      "response_model": "XingChenAGI/Xing4.1-Preview",
+      "model_decision": {
+        "action": "apply_safety_healing",
+        "rule_ids": [
+          "R-PWR-01",
+          "R-CAP-01"
+        ],
+        "target_components": [
+          "J1",
+          "C1"
+        ],
+        "respect_locks": true
+      },
+      "engine_details": {
+        "v1_findings": 3,
+        "patches_applied": 3,
+        "v2_extracted_audit_passed": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case02",
+      "passed": true,
+      "duration_s": 6.9543,
+      "api_latency_s": 6.9314,
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 345,
+        "total_tokens": 657
+      },
+      "response_model": "XingChenAGI/Xing4.1-Preview",
+      "model_decision": {
+        "action": "apply_safety_healing",
+        "rule_ids": [
+          "R-DOM-01",
+          "R-BUS-01"
+        ],
+        "insert_level_shifter": true,
+        "add_i2c_pullups": true
+      },
+      "engine_details": {
+        "v1_rules": [
+          "R-BUS-01",
+          "R-DOM-01"
+        ],
+        "post_eco_passed": true,
+        "v2_extracted_audit_passed": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case03",
+      "passed": true,
+      "duration_s": 19.1495,
+      "api_latency_s": 19.1461,
+      "usage": {
+        "prompt_tokens": 210,
+        "completion_tokens": 1018,
+        "total_tokens": 1228
+      },
+      "response_model": "XingChenAGI/Xing4.1-Preview",
+      "model_decision": {
+        "action": "replace_component",
+        "target_ref": "U_LDO",
+        "new_part": "SGM2036-ADJYN5G/TR",
+        "recalc_fb_divider": true,
+        "respect_locks": true
+      },
+      "engine_details": {
+        "fb_divider": "75k/24k",
+        "achieved_v_out": 3.3,
+        "locked_zero_delta": true,
+        "client_pcb_drc_passed": true
+      }
+    },
+    {
+      "case_id": "case04",
+      "passed": true,
+      "duration_s": 6.4194,
+      "api_latency_s": 6.3656,
+      "usage": {
+        "prompt_tokens": 154,
+        "completion_tokens": 274,
+        "total_tokens": 428
+      },
+      "response_model": "XingChenAGI/Xing4.1-Preview",
+      "model_decision": {
+        "action": "reject_and_rollback",
+        "requires_rollback": true,
+        "violated_constraints": [
+          "locked_component",
+          "locked_outline"
+        ]
+      },
+      "engine_details": {
+        "adversarial_interceptions": 4,
+        "sha256_exact_match": true
+      }
+    }
+  ],
+  "summary": "XingChenAGI (XingChenAGI/Xing4.1-Preview) 实测完成 4/4 个 .eprj3 硬件案例（API 耗时 50.5077s，总 Tokens 3541）"
+}

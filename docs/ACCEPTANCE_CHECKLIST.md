@@ -10,7 +10,7 @@
 | **G2** | 20% | `.eprj3` 原子事务快照与 Fail-Safe 回滚护栏 | 修改前生成 SHA-256 清单；采用暂存目录安全还原，校验失败保留原始快照不销毁；注入篡改 100% 字节级恢复 | `ecomorph tx-demo --simulate-failure`、`cases/case04_rogue_mutation_rollback/CASE04_REPORT.md` | **✅ 已完成实机核验** |
 | **G3** | 25% | 跨手册语义安全审查与自动自愈 | 覆盖 5 类超越 ERC 的安全规则（USB-C CC 下拉、5V/3.3V 跨电压域、LDO 热/压差、I2C 上拉、电容耐压降额）；Fail-Closed 校验拼写错误字段与防误判 | `ecomorph audit --project-dir ...`、`pytest tests/test_auditor_eco.py`（含 5 项高危与多项中危回归） | **✅ 已完成实机核验** |
 | **G4** | 20% | 约束保持增量改版（ECO）与中文 `ECO.md` | 锁定元件/板框/网络在包括自愈路径在内的所有操作中 0 偏移保护；全量 P0/P1 安全回归门禁；E24 反馈分压精确重算与中文变更单 | `cases/case03_ldo_non_p2p_eco/locked_diff_verification.json`（实测 `delta_mil=0.0`）、`ECO.md` | **✅ 已完成实机核验** |
-| **G5** | 20% | 4 大真实 `.eprj3` 闭环工程 + 多模型厂商实测横评 | 跑通 Type-C 555 基准板与 Case 02–04；真实 `lceda-pro` 自动布线、双层 GND 铺铜、`SCH DRC=0`、`Client PCB DRC=0` 与多厂商统一样例实测 | `benchmarks/run_vendor_benchmark.py` → `benchmarks/vendor_matrix.md`（Google / Anthropic / DeepSeek 全部 `4/4` 通过，全量 `pytest` **44/44** 通过） | **✅ 已完成实机核验** |
+| **G5** | 20% | 4 大真实 `.eprj3` 闭环工程 + 多模型厂商实测横评 | 跑通 Type-C 555 基准板与 Case 02–04；真实 `lceda-pro` 自动布线、双层 GND 铺铜、`SCH DRC=0`、`Client PCB DRC=0` 与多厂商统一样例实测 | `benchmarks/run_vendor_benchmark.py` → `benchmarks/vendor_matrix.md`（**10 家独立模型厂商**全部 `4/4` 实测通过，全量 `pytest` **47/47** 通过） | **✅ 已完成实机核验** |
 
 ---
 

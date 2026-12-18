@@ -9,6 +9,11 @@ import sys
 from typing import Any
 
 from . import __version__
+from .agent_runner import (
+    DEFAULT_API_KEY_ENV,
+    DEFAULT_BASE_URL,
+    evaluate_vendor_model,
+)
 from .auditor import (
     SemanticGraphValidationError,
     apply_healing_patches,
@@ -250,6 +255,30 @@ def _cmd_vendors(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_agent_eval(args: argparse.Namespace) -> int:
+    report = evaluate_vendor_model(
+        vendor=args.vendor,
+        model=args.model,
+        base_url=args.base_url,
+        api_key_env=args.api_key_env,
+        timeout=args.timeout,
+        allow_empty_key=args.allow_empty_key,
+    )
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.json or not args.output:
+        _print_json(report)
+    else:
+        print(
+            f"[agent-eval] {report['vendor']} ({report['model']}): "
+            f"{report['status']} {report['pass_count']}/{report['total_count']} "
+            f"(api_latency={report['api_latency_s']}s, tokens={report['total_tokens']})"
+        )
+    return 0 if report["pass_count"] == report["total_count"] else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ecomorph",
@@ -300,6 +329,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_ven.add_argument("--export-dir", default=None, help="导出 vendor_matrix.json/md 的目录")
     p_ven.add_argument("--json", action="store_true")
     p_ven.set_defaults(func=_cmd_vendors)
+
+    p_eval = sub.add_parser("agent-eval", help="通过 OpenAI 兼容 API 对指定厂商模型运行 Case 01~04 端到端评测")
+    p_eval.add_argument("--vendor", required=True, help="厂商名称，如 Alibaba Qwen")
+    p_eval.add_argument("--model", required=True, help="模型 ID，如 Qwen/Qwen2.5-7B-Instruct")
+    p_eval.add_argument("--base-url", default=DEFAULT_BASE_URL, help=f"API Base URL（默认 {DEFAULT_BASE_URL}）")
+    p_eval.add_argument("--api-key-env", default=DEFAULT_API_KEY_ENV, help=f"读取 API Key 的环境变量名（默认 {DEFAULT_API_KEY_ENV}）")
+    p_eval.add_argument("--output", default=None, help="评测结果 JSON 保存路径")
+    p_eval.add_argument("--timeout", type=int, default=60, help="单次请求超时秒数")
+    p_eval.add_argument("--allow-empty-key", action="store_true", help="允许无 API Key 调用本地/Mock 接口")
+    p_eval.add_argument("--json", action="store_true")
+    p_eval.set_defaults(func=_cmd_agent_eval)
 
     return parser
 
